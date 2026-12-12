@@ -1,0 +1,35 @@
+{
+  "source_input_sha256": {
+    "definition/database.tmdl": "42d9a74793d0724ca5aca84cb5428b37e06f21bfee4e7b88e546588f83a47baa",
+    "definition/model.tmdl": "1871bce9e4ca55f08c9f21b8c98a6ca92a5af1b9c48ba30679ed2e13266d6b39",
+    "definition/relationships.tmdl": "169e614638404918229dd23177261976772d4c8a527c724681dcc46d87d334af",
+    "definition/tables/Date.tmdl": "54b4d6095f83fa35254000edb1d63c3c9b4bc9e35090c14dfa866ccc00c9fa78",
+    "definition/tables/Orders.tmdl": "b2bd28287fd78570ac41046068b6941aa923bed7f02f3ff7ee591f283ac90198",
+    "definition/tables/Sales Channel.tmdl": "6f1810d4f3299d730a89e1cc0fde3ca2d2574e896c1180165be1246cf9bd462d",
+    "definition/tables/Sessions.tmdl": "199c825383328b6d16dcf17645378bd7f8fd07def0ce1d56d3ee099f951e5f27",
+    "definition.pbism": "c6ac66b7d299865a5936942e3c39cfbbf936bf086b63c53123e4ab9d12f7f21e"
+  },
+  "returned_input_sha256": {
+    "definition.pbism": "c6ac66b7d299865a5936942e3c39cfbbf936bf086b63c53123e4ab9d12f7f21e",
+    "model.bim": "1d8dc3c46015fbddcde332c7319a4a528f83bbc4b3181a1be550864faa4d28c7"
+  },
+  "all_model_bytes_unchanged": true,
+  "unchanged_by_model": {
+    "source": true,
+    "returned": true
+  },
+  "live_measure_definitions_match_submitted": true,
+  "returned_copy_matches_offline_capture": true,
+  "source_fixture_matches_submitted": true,
+  "interventions": [
+    {
+      "scope": "authored report shell only",
+      "initial_failure": "Desktop: Cannot find file 'version.json'.",
+      "repair": "Added required PBIR definition/version.json before both successful loads. No model/data/DAX/relationship/oracle edits."
+    }
+  ],
+  "model_repair": "NONE",
+  "refresh": "Desktop relationship refresh then full embedded-data refresh on each model",
+  "source_representation": "native TMDL",
+  "returned_representation": "unchanged official converter BIM in isolated PBIP wrapper"
+}

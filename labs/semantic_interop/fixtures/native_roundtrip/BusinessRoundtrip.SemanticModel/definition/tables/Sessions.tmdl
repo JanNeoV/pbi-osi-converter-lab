@@ -1,0 +1,131 @@
+/// Manually authored candidate: raw sessions and session-cohort business measures.
+table Sessions
+	column session_id
+		dataType: int64
+		isKey
+		summarizeBy: none
+		sourceColumn: session_id
+
+	column session_date
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		summarizeBy: none
+		sourceColumn: session_date
+
+	column session_month
+		dataType: dateTime
+		formatString: yyyy-MM
+		summarizeBy: none
+		sourceColumn: session_month
+
+	column sales_channel
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: sales_channel
+
+	column is_eligible
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_eligible
+
+	column exclusion_reason
+		dataType: string
+		summarizeBy: none
+		sourceColumn: exclusion_reason
+
+	/// Core metric: distinct eligible sessions observed before the fixed exclusive cutoff.
+	measure 'Eligible Sessions' =
+			COALESCE(
+			    CALCULATE(
+			        DISTINCTCOUNT(Sessions[session_id]),
+			        KEEPFILTERS(Sessions[is_eligible] = TRUE()),
+			        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),
+			        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1))
+			    ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: Core Business Metrics
+
+	/// Core metric: one eligible session qualifies once even if it has several paid orders.
+	measure 'Converted Sessions' =
+			COALESCE(
+			    CALCULATE(
+			        DISTINCTCOUNT(Orders[session_id]),
+			        KEEPFILTERS(Sessions[is_eligible] = TRUE()),
+			        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),
+			        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),
+			        KEEPFILTERS(Orders[order_status] = "paid"),
+			        KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))
+			    ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: Core Business Metrics
+
+	/// Core metric: ratio of aggregated session counts; zero denominator returns BLANK.
+	measure 'Conversion Rate' = DIVIDE([Converted Sessions], [Eligible Sessions])
+		formatString: 0.0%
+		displayFolder: Core Business Metrics
+
+	/// Core metric: paid EUR amounts attributed to the originating session cohort, observed before cutoff.
+	measure 'Paid Revenue' =
+			CALCULATE(
+			    SUM(Orders[amount_eur]),
+			    KEEPFILTERS(Sessions[is_eligible] = TRUE()),
+			    KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),
+			        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),
+			    KEEPFILTERS(Orders[order_status] = "paid"),
+			    KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))
+			)
+		formatString: #,0.00 "EUR"
+		displayFolder: Core Business Metrics
+
+	/// Supporting core metric: paid orders, not converted sessions.
+	measure 'Paid Order Count' =
+			COALESCE(
+			    CALCULATE(
+			        DISTINCTCOUNT(Orders[order_id]),
+			        KEEPFILTERS(Sessions[is_eligible] = TRUE()),
+			        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),
+			        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),
+			        KEEPFILTERS(Orders[order_status] = "paid"),
+			        KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))
+			    ),
+			    0
+			)
+		formatString: #,0
+		displayFolder: Core Business Metrics
+
+	/// Core metric: revenue divided by paid orders, not by converted sessions.
+	measure 'Average Paid Order Value' = DIVIDE([Paid Revenue], [Paid Order Count])
+		formatString: #,0.00 "EUR"
+		displayFolder: Core Business Metrics
+
+	measure 'Revenue Including Refunds' = CALCULATE(SUM(Orders[amount_eur]), KEEPFILTERS(Sessions[is_eligible] = TRUE()), KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)), KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)), KEEPFILTERS(Orders[order_status] IN {"paid", "refunded"}), KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1)))
+		formatString: #,0.00 "EUR"
+
+	measure 'Paid Revenue By Order Date' = CALCULATE([Paid Revenue], CROSSFILTER(Sessions[session_date], 'Date'[date], NONE), USERELATIONSHIP(Orders[order_date], 'Date'[date]))
+		formatString: #,0.00 "EUR"
+
+	measure 'Paid Revenue Share' = DIVIDE([Paid Revenue], CALCULATE([Paid Revenue], REMOVEFILTERS('Sales Channel')))
+		formatString: 0.0%
+
+	partition 'Sessions' = m
+		mode: import
+		source =
+				#table(type table [session_id = Int64.Type, session_date = date, session_month = date, sales_channel = text, is_eligible = logical, exclusion_reason = nullable text], {
+				    {1, #date(2026, 1, 5), #date(2026, 1, 1), "Direct", true, null},
+				    {2, #date(2026, 1, 6), #date(2026, 1, 1), "Direct", true, null},
+				    {3, #date(2026, 1, 20), #date(2026, 1, 1), "Direct", true, null},
+				    {4, #date(2026, 2, 1), #date(2026, 2, 1), "Direct", true, null},
+				    {5, #date(2026, 2, 2), #date(2026, 2, 1), "Direct", true, null},
+				    {6, #date(2026, 2, 10), #date(2026, 2, 1), "Direct", true, null},
+				    {7, #date(2026, 1, 7), #date(2026, 1, 1), "Indirect", true, null},
+				    {8, #date(2026, 1, 21), #date(2026, 1, 1), "Indirect", true, null},
+				    {9, #date(2026, 2, 3), #date(2026, 2, 1), "Indirect", true, null},
+				    {10, #date(2026, 2, 5), #date(2026, 2, 1), "Indirect", true, null},
+				    {11, #date(2026, 1, 8), #date(2026, 1, 1), "Direct", false, "bot"},
+				    {12, #date(2026, 2, 6), #date(2026, 2, 1), "Indirect", false, "internal"}
+				})

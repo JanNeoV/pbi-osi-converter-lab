@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "execution_origin": "LOCAL_POWER_BI_DESKTOP_ADOMD",
+  "utc": "2026-11-01T20:31:48.9587166Z",
+  "desktopVersion": "2.159.883.0",
+  "clientFileVersion": "17.0.93.23",
+  "engineFileVersion": "2025.0170.0093.23 ((releases/2026/09.4).260909-0937)",
+  "query_pack_sha256": "8320921374f9a714190035d8e0a7e81a1e53925042653a4aaede79eb47cdb8c1",
+  "queries": [
+    {
+      "name": "counts",
+      "query": "EVALUATE ROW(\"Sessions\", COUNTROWS(Sessions), \"Orders\", COUNTROWS(Orders))",
+      "status": "EXECUTED",
+      "columns": [
+        "[Sessions]",
+        "[Orders]"
+      ],
+      "rows": [
+        {
+          "[Sessions]": 12,
+          "[Orders]": 8
+        }
+      ]
+    },
+    {
+      "name": "measures",
+      "query": "SELECT [Name], [Expression], [FormatString] FROM $SYSTEM.TMSCHEMA_MEASURES",
+      "status": "EXECUTED",
+      "columns": [
+        "Name",
+        "Expression",
+        "FormatString"
+      ],
+      "rows": [
+        {
+          "Name": "Eligible Sessions",
+          "Expression": "COALESCE(\n    CALCULATE(\n        DISTINCTCOUNT(Sessions[session_id]),\n        KEEPFILTERS(Sessions[is_eligible] = TRUE()),\n        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),\n        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1))\n    ),\n    0\n)",
+          "FormatString": "#,0"
+        },
+        {
+          "Name": "Converted Sessions",
+          "Expression": "COALESCE(\n    CALCULATE(\n        DISTINCTCOUNT(Orders[session_id]),\n        KEEPFILTERS(Sessions[is_eligible] = TRUE()),\n        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),\n        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),\n        KEEPFILTERS(Orders[order_status] = \"paid\"),\n        KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))\n    ),\n    0\n)",
+          "FormatString": "#,0"
+        },
+        {
+          "Name": "Conversion Rate",
+          "Expression": "DIVIDE([Converted Sessions], [Eligible Sessions])",
+          "FormatString": "0.0%"
+        },
+        {
+          "Name": "Paid Revenue",
+          "Expression": "CALCULATE(\n    SUM(Orders[amount_eur]),\n    KEEPFILTERS(Sessions[is_eligible] = TRUE()),\n    KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),\n        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),\n    KEEPFILTERS(Orders[order_status] = \"paid\"),\n    KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))\n)",
+          "FormatString": "#,0.00 \"EUR\""
+        },
+        {
+          "Name": "Paid Order Count",
+          "Expression": "COALESCE(\n    CALCULATE(\n        DISTINCTCOUNT(Orders[order_id]),\n        KEEPFILTERS(Sessions[is_eligible] = TRUE()),\n        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),\n        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),\n        KEEPFILTERS(Orders[order_status] = \"paid\"),\n        KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))\n    ),\n    0\n)",
+          "FormatString": "#,0"
+        },
+        {
+          "Name": "Average Paid Order Value",
+          "Expression": "DIVIDE([Paid Revenue], [Paid Order Count])",
+          "FormatString": "#,0.00 \"EUR\""
+        },
+        {
+          "Name": "Revenue Including Refunds",
+          "Expression": "CALCULATE(SUM(Orders[amount_eur]), KEEPFILTERS(Sessions[is_eligible] = TRUE()), KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)), KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)), KEEPFILTERS(Orders[order_status] IN {\"paid\", \"refunded\"}), KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1)))",
+          "FormatString": "#,0.00 \"EUR\""
+        },
+        {
+          "Name": "Paid Revenue By Order Date",
+          "Expression": "CALCULATE([Paid Revenue], CROSSFILTER(Sessions[session_date], 'Date'[date], NONE), USERELATIONSHIP(Orders[order_date], 'Date'[date]))",
+          "FormatString": "#,0.00 \"EUR\""
+        },
+        {
+          "Name": "Paid Revenue Share",
+          "Expression": "DIVIDE([Paid Revenue], CALCULATE([Paid Revenue], REMOVEFILTERS('Sales Channel')))",
+          "FormatString": "0.0%"
+        }
+      ]
+    },
+    {
+      "name": "business_1",
+      "query": "EVALUATE\nROW(\n    \"Conversion Rate\", [Conversion Rate],\n    \"Eligible Sessions\", [Eligible Sessions],\n    \"Converted Sessions\", [Converted Sessions],\n    \"Paid Revenue\", [Paid Revenue],\n    \"Revenue Including Refunds\", [Revenue Including Refunds],\n    \"January Session Revenue\", CALCULATE([Paid Revenue], DATESBETWEEN('Date'[date], DATE(2026, 1, 1), DATE(2026, 1, 31))),\n    \"January Order Revenue\", CALCULATE([Paid Revenue By Order Date], DATESBETWEEN('Date'[date], DATE(2026, 1, 1), DATE(2026, 1, 31))),\n    \"Direct Revenue Share\", CALCULATE([Paid Revenue Share], TREATAS({\"Direct\"}, 'Sales Channel'[sales_channel])),\n    \"Empty Conversion\", CALCULATE([Conversion Rate], TREATAS({DATE(2020, 1, 1)}, 'Date'[date])),\n    \"Refunded Context Paid Revenue\", CALCULATE([Paid Revenue], TREATAS({\"refunded\"}, Orders[order_status]))\n)\n// Reviewed expected values, in column order:\n// 0.4, 10, 4, 390, 440, 270, 190, 0.7692307692307693, BLANK, BLANK.\n\n",
+      "status": "EXECUTED",
+      "columns": [
+        "[Conversion Rate]",
+        "[Eligible Sessions]",
+        "[Converted Sessions]",
+        "[Paid Revenue]",
+        "[Revenue Including Refunds]",
+        "[January Session Revenue]",
+        "[January Order Revenue]",
+        "[Direct Revenue Share]",
+        "[Empty Conversion]",
+        "[Refunded Context Paid Revenue]"
+      ],
+      "rows": [
+        {
+          "[Conversion Rate]": 0.4,
+          "[Eligible Sessions]": 10,
+          "[Converted Sessions]": 4,
+          "[Paid Revenue]": 390,
+          "[Revenue Including Refunds]": 440,
+          "[January Session Revenue]": 270,
+          "[January Order Revenue]": 190,
+          "[Direct Revenue Share]": 0.7692307692307693,
+          "[Empty Conversion]": null,
+          "[Refunded Context Paid Revenue]": null
+        }
+      ]
+    },
+    {
+      "name": "business_2",
+      "query": "EVALUATE\nSUMMARIZECOLUMNS(\n    'Sales Channel'[sales_channel],\n    \"Eligible Sessions\", [Eligible Sessions],\n    \"Converted Sessions\", [Converted Sessions],\n    \"Conversion Rate\", [Conversion Rate],\n    \"Paid Revenue\", [Paid Revenue],\n    \"Paid Revenue Share\", [Paid Revenue Share]\n)\nORDER BY 'Sales Channel'[sales_channel]\n// Direct:   6, 3, 0.5,  300, 0.7692307692307693\n// Indirect: 4, 1, 0.25,  90, 0.2307692307692308\n",
+      "status": "EXECUTED",
+      "columns": [
+        "Sales Channel[sales_channel]",
+        "[Eligible Sessions]",
+        "[Converted Sessions]",
+        "[Conversion Rate]",
+        "[Paid Revenue]",
+        "[Paid Revenue Share]"
+      ],
+      "rows": [
+        {
+          "Sales Channel[sales_channel]": "Direct",
+          "[Eligible Sessions]": 6,
+          "[Converted Sessions]": 3,
+          "[Conversion Rate]": 0.5,
+          "[Paid Revenue]": 300,
+          "[Paid Revenue Share]": 0.7692307692307693
+        },
+        {
+          "Sales Channel[sales_channel]": "Indirect",
+          "[Eligible Sessions]": 4,
+          "[Converted Sessions]": 1,
+          "[Conversion Rate]": 0.25,
+          "[Paid Revenue]": 90,
+          "[Paid Revenue Share]": 0.23076923076923078
+        }
+      ]
+    }
+  ],
+  "serverVersion": "17.0.93.23"
+}

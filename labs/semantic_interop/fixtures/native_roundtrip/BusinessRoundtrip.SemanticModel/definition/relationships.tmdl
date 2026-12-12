@@ -1,0 +1,31 @@
+relationship sessions_channel
+	fromColumn: Sessions.sales_channel
+	toColumn: 'Sales Channel'.sales_channel
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship orders_session
+	fromColumn: Orders.session_id
+	toColumn: Sessions.session_id
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship date_sessions
+	fromColumn: Sessions.session_date
+	toColumn: 'Date'.date
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: true
+
+relationship date_orders
+	fromColumn: Orders.order_date
+	toColumn: 'Date'.date
+	fromCardinality: many
+	toCardinality: one
+	crossFilteringBehavior: oneDirection
+	isActive: false

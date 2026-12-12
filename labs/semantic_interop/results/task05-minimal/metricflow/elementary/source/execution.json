@@ -1,0 +1,30 @@
+{
+  "provenance": "dbt-generated source manifest",
+  "elementary_relaxed_business_policy": true,
+  "include_refunded_revenue_only": false,
+  "comparisons": {
+    "paid_revenue__overall": {
+      "oracle": {
+        "columns": [
+          "paid_revenue"
+        ],
+        "rows": [
+          [
+            "460.00"
+          ]
+        ]
+      },
+      "observed": {
+        "columns": [
+          "paid_revenue"
+        ],
+        "rows": [
+          [
+            "460.00"
+          ]
+        ]
+      },
+      "equal": true
+    }
+  }
+}

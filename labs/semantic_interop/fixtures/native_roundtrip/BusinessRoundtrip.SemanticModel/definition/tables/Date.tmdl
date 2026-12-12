@@ -1,0 +1,11 @@
+table 'Date'
+	column date
+		dataType: dateTime
+		isKey
+		summarizeBy: none
+		formatString: yyyy-MM-dd
+		sourceColumn: date
+
+	partition 'Date' = m
+		mode: import
+		source = Table.FromList(List.Dates(#date(2026, 1, 1), 59, #duration(1, 0, 0, 0)), Splitter.SplitByNothing(), type table [date = date])

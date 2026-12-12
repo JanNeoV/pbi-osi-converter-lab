@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-01",
+  "execution_environment": "Windows; actual Desktop and ADOMD versions in execution files",
+  "artifact_sha256": {
+    "comparison.json": "5db50fa15782ed95944653c35b91853c8ac8cc44e8bfc1737a4f4fb21c828080",
+    "model-custody.json": "d552d3d7fb7ef5e0a0d5f4be0167353e3d464fc41471c729c604511d58967ab9",
+    "returned-execution.json": "54eb20a966cd09b64b140ed34350598d33eb081846b51f91dcc4c13992e6e6f4",
+    "source-execution.json": "60faa16b3c817993585225cbd2d71b84fd66faee38fc386ea487aa5be1dd89f5"
+  }
+}

@@ -1,0 +1,20 @@
+# Reproduction details
+
+## Reading the evidence
+
+The October core captured conversion rate and paid revenue in three contexts. The results were 40% and EUR 390 overall, 50% and EUR 300 for Direct, and 25% and EUR 90 for Indirect. The selector captures preserve selection results and separate format-expression evaluations. Visual rendering was outside the experiment. The original demonstration and engine procedure are available at fixed public revisions. [Three-experiment quickstart](https://github.com/JanNeoV/pbi-osi-converter/blob/461b415b945cd6cf23e4025a788b96a015bc8454/labs/semantic_interop/showcase/QUICKSTART.md) · [October Desktop procedure and failures](https://github.com/JanNeoV/pbi-osi-converter/blob/01814e41c5153dbdddea33fc7b83ea683a5329d9/labs/semantic_interop/showcase/POWERBI_RUNTIME_VALIDATION.md)
+
+November exercised date roles and filter removal. January revenue attributed to session date was EUR 270 and revenue attributed to order date was EUR 190. The portable check inventories model objects and definitions and detects four injected SQL faults. Execute the README checks to generate the full reports, model files, SQL and hash manifests. The stored JSON summary is a projection of the historical portable report. Both saved Desktop captures retain the submitted queries and returned rows. [Source](../labs/semantic_interop/results/native-roundtrip-runtime-v1/source-execution.json) · [Returned model](../labs/semantic_interop/results/native-roundtrip-runtime-v1/returned-execution.json)
+
+## Fresh November Desktop procedure
+
+1. Copy the complete [native fixture](../labs/semantic_interop/fixtures/native_roundtrip) to two new scratch directories. Use one as the source. In the other, omit the semantic model's `definition/` tree and place the [returned BIM](../labs/semantic_interop/results/native-roundtrip-v2/returned.model.bim) beside `definition.pbism` as `model.bim`. Keep the supplied report shell, including its version file.
+2. Record SHA-256 hashes of the model inputs. Open each scratch project's `BusinessRoundtrip.pbip` separately in Power BI Desktop on Windows with PBIP/PBIR support enabled. Refresh the model and capture the outcome before querying. The historical Desktop version was 2.159.883.0.
+3. Execute both queries in [validate.dax](../labs/semantic_interop/fixtures/native_roundtrip/validate.dax). For the recorded capture format, use Windows PowerShell with the Store edition of Desktop. Run [query_native_runtime.ps1](../labs/semantic_interop/scripts/query_native_runtime.ps1) with `-Project` set to the absolute path of the open PBIP and `-Output` set to a new file. The helper also records the counts and live measure definitions. Preserve failures and any report or model intervention.
+4. Compare the observed rows with the [fixture contract](../labs/semantic_interop/fixtures/native_roundtrip/contract.json), including both BLANKs. Rehash the submitted files and compare with their pre-run hashes. Store fresh exports separately from the historical package.
+
+## Optional official warehouse export replay
+
+The normal transfer check starts from three archived MetricFlow manifests and their adapter outputs. To also regenerate them, build the upstream Java 21 adapter with Maven 3.9.11, using the pinned source and the upstream build instructions. The historical shaded JAR has SHA-256 `09af8c0868cd56eac6a2de0e07dd59c1288506d4dd5779c9db2d3fbcec1e490f`. Supply this verified JAR to the existing test. [Pinned build instructions](https://github.com/apache/ossie/blob/53418ba8a4b8a20951334fdb9d9638aa34b514e3/converters/databricks/java/README.md)
+
+Set `SEMANTIC_TRANSFER_JAVA` to the Java 21 executable and `SEMANTIC_TRANSFER_JAR` to the JAR. From the repository root run `.tmp/semantic-lab-venv/Scripts/python.exe -m pytest -q labs/semantic_interop/tests/test_transfer_official.py`. The test checks the JAR digest, rebuilds dbt inputs, invokes the Ossie adapters and checks the resulting expressions. Its same-path cancelled-order edit yields EUR 410. No warehouse credentials are required.

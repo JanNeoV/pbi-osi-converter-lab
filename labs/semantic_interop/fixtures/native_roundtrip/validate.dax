@@ -1,0 +1,30 @@
+// Run unchanged against a refreshed source model and, separately, a refreshed
+// reconstructed target. These are planned queries, not captured DAX results.
+EVALUATE
+ROW(
+    "Conversion Rate", [Conversion Rate],
+    "Eligible Sessions", [Eligible Sessions],
+    "Converted Sessions", [Converted Sessions],
+    "Paid Revenue", [Paid Revenue],
+    "Revenue Including Refunds", [Revenue Including Refunds],
+    "January Session Revenue", CALCULATE([Paid Revenue], DATESBETWEEN('Date'[date], DATE(2026, 1, 1), DATE(2026, 1, 31))),
+    "January Order Revenue", CALCULATE([Paid Revenue By Order Date], DATESBETWEEN('Date'[date], DATE(2026, 1, 1), DATE(2026, 1, 31))),
+    "Direct Revenue Share", CALCULATE([Paid Revenue Share], TREATAS({"Direct"}, 'Sales Channel'[sales_channel])),
+    "Empty Conversion", CALCULATE([Conversion Rate], TREATAS({DATE(2020, 1, 1)}, 'Date'[date])),
+    "Refunded Context Paid Revenue", CALCULATE([Paid Revenue], TREATAS({"refunded"}, Orders[order_status]))
+)
+// Reviewed expected values, in column order:
+// 0.4, 10, 4, 390, 440, 270, 190, 0.7692307692307693, BLANK, BLANK.
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Sales Channel'[sales_channel],
+    "Eligible Sessions", [Eligible Sessions],
+    "Converted Sessions", [Converted Sessions],
+    "Conversion Rate", [Conversion Rate],
+    "Paid Revenue", [Paid Revenue],
+    "Paid Revenue Share", [Paid Revenue Share]
+)
+ORDER BY 'Sales Channel'[sales_channel]
+// Direct:   6, 3, 0.5,  300, 0.7692307692307693
+// Indirect: 4, 1, 0.25,  90, 0.2307692307692308

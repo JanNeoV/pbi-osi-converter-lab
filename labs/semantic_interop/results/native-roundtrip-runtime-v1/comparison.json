@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "execution": "ACTUAL_POWER_BI_DAX",
+  "business_values_per_model": 20,
+  "blank_values_per_model": 2,
+  "checks": {
+    "source_all_queries_executed": true,
+    "source_row_counts": true,
+    "source_headlines_match": true,
+    "source_channels_match": true,
+    "returned_all_queries_executed": true,
+    "returned_row_counts": true,
+    "returned_headlines_match": true,
+    "returned_channels_match": true,
+    "source_target_business_rows_identical": true,
+    "live_measure_definitions_identical": true,
+    "submitted_model_bytes_unchanged": true
+  },
+  "passed": true,
+  "scope": "This fixture, two business queries, row counts and live measure metadata only; no general DAX/visual/cross-platform claim."
+}

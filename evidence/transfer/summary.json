@@ -1,0 +1,804 @@
+{
+  "method": "Local DuckDB evaluation of archived converter output and repaired expressions",
+  "engine_versions": {
+    "duckdb": "1.5.6",
+    "sqlglot": "30.23.0",
+    "pyyaml": "6.0.3"
+  },
+  "source_inputs_sha256": {
+    "baseline": {
+      "source-models/metrics.yml": "3c14e14e40f0ce1fd5caefc3944ce23fe4c257d8381eaf1ed47509974b1f8cc5",
+      "source-models/sessions.sql": "f1880a6bfcd240a869f6dbda855a4189c9945ef723952de808d5c9f09758be27",
+      "source-models/orders.sql": "d5695ab7489d6ca93f4feea506e0c35a1682aba6226449bcf5f8443906f9d313",
+      "dbt.semantic_manifest.json": "6411d6ffd0852168cec9becd41c982cb305f970099b5c52468e198de1e8433ae",
+      "output.ossie.yml": "903a98b9e95c30632bd63fb670e507f4e0eab1cbb62e1a35744ce5332c200360",
+      "output.metric-view.yml": "68a0141b3c9979dcac82f4934a043f77807800a63fdf254191805799b273a03a",
+      "source/execution.json": "60da0cd88c737175a67aafb2c32d558840ffd5f5c52d7d4ec0bc5d7261c83072"
+    },
+    "include-refunded": {
+      "source-models/metrics.yml": "b147eed2434fd42ef407ca17fa17ccc1fa8bc0c5111334d31a270cb37c9f7c45",
+      "source-models/sessions.sql": "f1880a6bfcd240a869f6dbda855a4189c9945ef723952de808d5c9f09758be27",
+      "source-models/orders.sql": "d5695ab7489d6ca93f4feea506e0c35a1682aba6226449bcf5f8443906f9d313",
+      "dbt.semantic_manifest.json": "115719a07c41209f7fc79edd6eb526299fb7137e2e17c14d7a5d65dfa220acdd",
+      "output.ossie.yml": "055d1209e58d5862a738e679de6955630cbb14099086bfd59dadb007f6140a80",
+      "output.metric-view.yml": "6c4a52cfea60c4075b100c9e10c9cf97bfaf93e16892091d17f6058a1f80d9ec",
+      "source/execution.json": "619416aa7ff2dcfef6b24e9fbab00859b89b34e3cd513616ae067a553432c472"
+    },
+    "elementary": {
+      "source-models/metrics.yml": "2667c6f24800e4c073d1e6901c294cdb2b97ee00a19115aaafb80698d7f2d629",
+      "source-models/sessions.sql": "f1880a6bfcd240a869f6dbda855a4189c9945ef723952de808d5c9f09758be27",
+      "source-models/orders.sql": "d5695ab7489d6ca93f4feea506e0c35a1682aba6226449bcf5f8443906f9d313",
+      "dbt.semantic_manifest.json": "06cbd8efe5a88138acad97b84dd44ebaeb359b3a0766d0e8f6d3cc005e9de1dc",
+      "output.ossie.yml": "feab47b99a489111579005237fcac86be8cfd9daa1e8ac2e365a2a9092237860",
+      "output.metric-view.yml": "bbff44ca48a48a11918df6f97a3b1df964d725d45b714b467887b88d92f3985e",
+      "source/execution.json": "e09835a8c6ff55934b2a0426df25754658019813f54cf8c346678428032a7f20"
+    }
+  },
+  "reference": {
+    "base": [
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Direct",
+        "eligible_sessions": 6,
+        "converted_sessions": 3,
+        "conversion_rate": 0.5,
+        "paid_revenue": "300.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 100.0
+      },
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 4,
+        "converted_sessions": 1,
+        "conversion_rate": 0.25,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "empty",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 0,
+        "converted_sessions": 0,
+        "conversion_rate": null,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-01-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 3,
+        "conversion_rate": 0.6,
+        "paid_revenue": "270.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-02-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 1,
+        "conversion_rate": 0.2,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 2,
+        "conversion_rate": 0.6666666666666666,
+        "paid_revenue": "180.00",
+        "paid_order_count": 2,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 1,
+        "conversion_rate": 0.5,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 1,
+        "conversion_rate": 0.3333333333333333,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 0,
+        "conversion_rate": 0.0,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "overall",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 10,
+        "converted_sessions": 4,
+        "conversion_rate": 0.4,
+        "paid_revenue": "390.00",
+        "paid_order_count": 4,
+        "average_paid_order_value": 97.5
+      }
+    ],
+    "extra": [
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Direct",
+        "eligible_sessions": 6,
+        "converted_sessions": 3,
+        "conversion_rate": 0.5,
+        "paid_revenue": "330.00",
+        "paid_order_count": 4,
+        "average_paid_order_value": 82.5
+      },
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 4,
+        "converted_sessions": 1,
+        "conversion_rate": 0.25,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "empty",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 0,
+        "converted_sessions": 0,
+        "conversion_rate": null,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-01-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 3,
+        "conversion_rate": 0.6,
+        "paid_revenue": "300.00",
+        "paid_order_count": 4,
+        "average_paid_order_value": 75.0
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-02-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 1,
+        "conversion_rate": 0.2,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 2,
+        "conversion_rate": 0.6666666666666666,
+        "paid_revenue": "210.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 70.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 1,
+        "conversion_rate": 0.5,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 1,
+        "conversion_rate": 0.3333333333333333,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 0,
+        "conversion_rate": 0.0,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "overall",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 10,
+        "converted_sessions": 4,
+        "conversion_rate": 0.4,
+        "paid_revenue": "420.00",
+        "paid_order_count": 5,
+        "average_paid_order_value": 84.0
+      }
+    ],
+    "refunds": [
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Direct",
+        "eligible_sessions": 6,
+        "converted_sessions": 3,
+        "conversion_rate": 0.5,
+        "paid_revenue": "300.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 100.0
+      },
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 4,
+        "converted_sessions": 1,
+        "conversion_rate": 0.25,
+        "paid_revenue": "140.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 140.0
+      },
+      {
+        "grain": "empty",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 0,
+        "converted_sessions": 0,
+        "conversion_rate": null,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-01-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 3,
+        "conversion_rate": 0.6,
+        "paid_revenue": "270.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-02-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 1,
+        "conversion_rate": 0.2,
+        "paid_revenue": "170.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 170.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 2,
+        "conversion_rate": 0.6666666666666666,
+        "paid_revenue": "180.00",
+        "paid_order_count": 2,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 1,
+        "conversion_rate": 0.5,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 1,
+        "conversion_rate": 0.3333333333333333,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 0,
+        "conversion_rate": 0.0,
+        "paid_revenue": "50.00",
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "overall",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 10,
+        "converted_sessions": 4,
+        "conversion_rate": 0.4,
+        "paid_revenue": "440.00",
+        "paid_order_count": 4,
+        "average_paid_order_value": 110.0
+      }
+    ],
+    "excluded": [
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Direct",
+        "eligible_sessions": 6,
+        "converted_sessions": 3,
+        "conversion_rate": 0.5,
+        "paid_revenue": "300.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 100.0
+      },
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 4,
+        "converted_sessions": 1,
+        "conversion_rate": 0.25,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "empty",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 0,
+        "converted_sessions": 0,
+        "conversion_rate": null,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-01-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 3,
+        "conversion_rate": 0.6,
+        "paid_revenue": "270.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-02-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 1,
+        "conversion_rate": 0.2,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 2,
+        "conversion_rate": 0.6666666666666666,
+        "paid_revenue": "180.00",
+        "paid_order_count": 2,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 1,
+        "conversion_rate": 0.5,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 1,
+        "conversion_rate": 0.3333333333333333,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 0,
+        "conversion_rate": 0.0,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "overall",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 10,
+        "converted_sessions": 4,
+        "conversion_rate": 0.4,
+        "paid_revenue": "390.00",
+        "paid_order_count": 4,
+        "average_paid_order_value": 97.5
+      }
+    ],
+    "boundary": [
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Direct",
+        "eligible_sessions": 6,
+        "converted_sessions": 3,
+        "conversion_rate": 0.5,
+        "paid_revenue": "300.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 100.0
+      },
+      {
+        "grain": "channel",
+        "session_month": "all",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 4,
+        "converted_sessions": 1,
+        "conversion_rate": 0.25,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "empty",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 0,
+        "converted_sessions": 0,
+        "conversion_rate": null,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-01-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 3,
+        "conversion_rate": 0.6,
+        "paid_revenue": "270.00",
+        "paid_order_count": 3,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month",
+        "session_month": "2026-02-01",
+        "sales_channel": "all",
+        "eligible_sessions": 5,
+        "converted_sessions": 1,
+        "conversion_rate": 0.2,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 2,
+        "conversion_rate": 0.6666666666666666,
+        "paid_revenue": "180.00",
+        "paid_order_count": 2,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-01-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 1,
+        "conversion_rate": 0.5,
+        "paid_revenue": "90.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 90.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Direct",
+        "eligible_sessions": 3,
+        "converted_sessions": 1,
+        "conversion_rate": 0.3333333333333333,
+        "paid_revenue": "120.00",
+        "paid_order_count": 1,
+        "average_paid_order_value": 120.0
+      },
+      {
+        "grain": "month_channel",
+        "session_month": "2026-02-01",
+        "sales_channel": "Indirect",
+        "eligible_sessions": 2,
+        "converted_sessions": 0,
+        "conversion_rate": 0.0,
+        "paid_revenue": null,
+        "paid_order_count": 0,
+        "average_paid_order_value": null
+      },
+      {
+        "grain": "overall",
+        "session_month": "all",
+        "sales_channel": "all",
+        "eligible_sessions": 10,
+        "converted_sessions": 4,
+        "conversion_rate": 0.4,
+        "paid_revenue": "390.00",
+        "paid_order_count": 4,
+        "average_paid_order_value": 97.5
+      }
+    ]
+  },
+  "paths": [
+    {
+      "path": "unmodified",
+      "variant": "base",
+      "target": "Databricks",
+      "checked": 0,
+      "skipped": 60,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "base",
+      "target": "databricks",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "base",
+      "target": "snowflake",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "extra",
+      "target": "databricks",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "extra",
+      "target": "snowflake",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "unmodified",
+      "variant": "refunds",
+      "target": "Databricks",
+      "checked": 0,
+      "skipped": 60,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "refunds",
+      "target": "databricks",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "refunds",
+      "target": "snowflake",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "excluded",
+      "target": "databricks",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "excluded",
+      "target": "snowflake",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "boundary",
+      "target": "databricks",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "repaired",
+      "variant": "boundary",
+      "target": "snowflake",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "unmodified",
+      "variant": "elementary",
+      "target": "Databricks",
+      "checked": 1,
+      "skipped": 59,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "handwritten control",
+      "variant": "base",
+      "target": "databricks",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "handwritten control",
+      "variant": "base",
+      "target": "snowflake",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "handwritten control",
+      "variant": "extra",
+      "target": "databricks",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    },
+    {
+      "path": "handwritten control",
+      "variant": "extra",
+      "target": "snowflake",
+      "checked": 60,
+      "skipped": 0,
+      "native_execution": "NOT_EXECUTED"
+    }
+  ],
+  "negative_controls": [
+    {
+      "target": "databricks",
+      "scenario": "base",
+      "mutation": "count paid orders in both session numerators",
+      "ok": true,
+      "matched": 60,
+      "expected": 60
+    },
+    {
+      "target": "snowflake",
+      "scenario": "base",
+      "mutation": "count paid orders in both session numerators",
+      "ok": true,
+      "matched": 60,
+      "expected": 60
+    },
+    {
+      "target": "databricks",
+      "scenario": "extra",
+      "mutation": "count paid orders in both session numerators",
+      "ok": false,
+      "matched": 52,
+      "expected": 60
+    },
+    {
+      "target": "snowflake",
+      "scenario": "extra",
+      "mutation": "count paid orders in both session numerators",
+      "ok": false,
+      "matched": 52,
+      "expected": 60
+    },
+    {
+      "target": "databricks",
+      "scenario": "excluded",
+      "mutation": "omit eligibility from the cohort and revenue conditions",
+      "ok": false,
+      "matched": 56,
+      "expected": 60
+    },
+    {
+      "target": "snowflake",
+      "scenario": "excluded",
+      "mutation": "omit eligibility from the cohort and revenue conditions",
+      "ok": false,
+      "matched": 56,
+      "expected": 60
+    },
+    {
+      "target": "databricks",
+      "scenario": "boundary",
+      "mutation": "remove the dbt order observation cutoff",
+      "ok": false,
+      "matched": 40,
+      "expected": 60
+    },
+    {
+      "target": "snowflake",
+      "scenario": "boundary",
+      "mutation": "remove the dbt order observation cutoff",
+      "ok": false,
+      "matched": 40,
+      "expected": 60
+    }
+  ],
+  "unexpected_failures": []
+}

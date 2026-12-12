@@ -1,0 +1,12 @@
+{
+  "comparison.json": "873bc753d1123ecdee21aad9041549ba620c058f8628a0fb765662eaf1df9ea4",
+  "native-core.json": "c3fded2f9f4f1f4426803fbcf945c00ca880794060a2c38808fe290ce80f7171",
+  "roundtrip-core.json": "f962ed71c06d761ae8a0d95370b10386704edb84dcaa88cb6f6bada6972e42a9",
+  "selector-experimental.json": "02dfa1ce983adafc00e548b01d9fbb0f77ff4d91df73edb418e317c1521e4b3e",
+  "oracle.json": "1670b4da8248026de14a801392caf46e1ad7eb79475da7bb1c00cdbb368a1b63",
+  "oracle/conversion_rate__overall.sql": "ce2fa63189d66bd13a274c5c6f81563e1e5cacc458dabb77341fd38624a03fe6",
+  "oracle/conversion_rate__channel.sql": "0e5d5acc691fb520cc54d574e9c9c411b815c66c0381645b60d921208d0b3fbd",
+  "oracle/paid_revenue__overall.sql": "370161ead16643b44c73096dd2456e6541f330bd17f29a7b6ed42b45261ea5cf",
+  "oracle/paid_revenue__channel.sql": "59a14eb777e093315272297a3e8e80eedb6f406d4fd01327d847772c6854e5ee",
+  "verify.py": "7e1b11a00ae4ff398aae22efff13a4959f150776491d99989e5f2d2f1c7c07f9"
+}

@@ -1,0 +1,8 @@
+{
+  "state": "FAILED",
+  "error": {
+    "error_code": "BAD_REQUEST",
+    "message": "[MULTI_SOURCE_METRIC_VIEW_UNSUPPORTED_EXPRESSION] Aggregation expression on top of multiple sources in metric view is not supported: count(DISTINCT CASE WHEN ((session__is_eligible = true) AND (order__order_status = 'paid')) THEN orders.session_id END). SQLSTATE: 42K0E; line 1 pos 0"
+  },
+  "sql_state": "42K0E"
+}

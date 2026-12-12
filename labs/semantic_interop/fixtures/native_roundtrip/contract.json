@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "fixture_id": "business-v1",
+  "provenance": "Sessions and first six orders copied from conversion_demo; two ineligible-session paid orders added (EUR 1000 and 500) to test eligibility. Historical inputs and expected values are unchanged.",
+  "currency": "EUR",
+  "expected": {
+    "conversion_rate": 0.4,
+    "conversion_average_of_channel_rates": 0.375,
+    "paid_revenue": 390.0,
+    "revenue_including_refunds": 440.0,
+    "revenue_without_eligibility": 1890.0,
+    "january_session_revenue": 270.0,
+    "january_order_revenue": 190.0,
+    "direct_revenue_share": 0.7692307692307693,
+    "share_without_removefilters": 1.0,
+    "empty_conversion": null,
+    "refunded_context_paid_revenue": null
+  },
+  "partition_expressions": {
+    "Sessions": "#table(type table [session_id = Int64.Type, session_date = date, session_month = date, sales_channel = text, is_eligible = logical, exclusion_reason = nullable text], {\n    {1, #date(2026, 1, 5), #date(2026, 1, 1), \"Direct\", true, null},\n    {2, #date(2026, 1, 6), #date(2026, 1, 1), \"Direct\", true, null},\n    {3, #date(2026, 1, 20), #date(2026, 1, 1), \"Direct\", true, null},\n    {4, #date(2026, 2, 1), #date(2026, 2, 1), \"Direct\", true, null},\n    {5, #date(2026, 2, 2), #date(2026, 2, 1), \"Direct\", true, null},\n    {6, #date(2026, 2, 10), #date(2026, 2, 1), \"Direct\", true, null},\n    {7, #date(2026, 1, 7), #date(2026, 1, 1), \"Indirect\", true, null},\n    {8, #date(2026, 1, 21), #date(2026, 1, 1), \"Indirect\", true, null},\n    {9, #date(2026, 2, 3), #date(2026, 2, 1), \"Indirect\", true, null},\n    {10, #date(2026, 2, 5), #date(2026, 2, 1), \"Indirect\", true, null},\n    {11, #date(2026, 1, 8), #date(2026, 1, 1), \"Direct\", false, \"bot\"},\n    {12, #date(2026, 2, 6), #date(2026, 2, 1), \"Indirect\", false, \"internal\"}\n})",
+    "Orders": "#table(type table [order_id = Int64.Type, session_id = Int64.Type, order_date = date, amount_eur = Currency.Type, order_status = text], {\n    {1, 1, #date(2026, 1, 5), 100, \"paid\"},\n    {2, 2, #date(2026, 2, 1), 80, \"paid\"},\n    {3, 4, #date(2026, 2, 2), 120, \"paid\"},\n    {4, 7, #date(2026, 1, 7), 90, \"paid\"},\n    {5, 5, #date(2026, 2, 2), 20, \"cancelled\"},\n    {6, 9, #date(2026, 2, 3), 50, \"refunded\"},\n    {7, 11, #date(2026, 1, 8), 1000, \"paid\"},\n    {8, 12, #date(2026, 2, 6), 500, \"paid\"}\n})",
+    "Sales Channel": "#table(type table [sales_channel = text], {{\"Direct\"}, {\"Indirect\"}})",
+    "Date": "Table.FromList(List.Dates(#date(2026, 1, 1), 59, #duration(1, 0, 0, 0)), Splitter.SplitByNothing(), type table [date = date])"
+  },
+  "data_sha256": {
+    "orders.csv": "d7d3c8b6d96eef4916c6b8067078bff07fac2f65d69ee9a71bebe020819215bc",
+    "sessions.csv": "648bd14ce8390ed7d1d2a83f39137e0846c0037cd92542ca6be41b8c8db80215"
+  },
+  "measures": {
+    "Eligible Sessions": "COALESCE(\n\t\t\t    CALCULATE(\n\t\t\t        DISTINCTCOUNT(Sessions[session_id]),\n\t\t\t        KEEPFILTERS(Sessions[is_eligible] = TRUE()),\n\t\t\t        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),\n\t\t\t        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1))\n\t\t\t    ),\n\t\t\t    0\n\t\t\t)",
+    "Converted Sessions": "COALESCE(\n\t\t\t    CALCULATE(\n\t\t\t        DISTINCTCOUNT(Orders[session_id]),\n\t\t\t        KEEPFILTERS(Sessions[is_eligible] = TRUE()),\n\t\t\t        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),\n\t\t\t        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),\n\t\t\t        KEEPFILTERS(Orders[order_status] = \"paid\"),\n\t\t\t        KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))\n\t\t\t    ),\n\t\t\t    0\n\t\t\t)",
+    "Conversion Rate": "DIVIDE([Converted Sessions], [Eligible Sessions])",
+    "Paid Revenue": "CALCULATE(\n\t\t\t    SUM(Orders[amount_eur]),\n\t\t\t    KEEPFILTERS(Sessions[is_eligible] = TRUE()),\n\t\t\t    KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),\n\t\t\t        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),\n\t\t\t    KEEPFILTERS(Orders[order_status] = \"paid\"),\n\t\t\t    KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))\n\t\t\t)",
+    "Paid Order Count": "COALESCE(\n\t\t\t    CALCULATE(\n\t\t\t        DISTINCTCOUNT(Orders[order_id]),\n\t\t\t        KEEPFILTERS(Sessions[is_eligible] = TRUE()),\n\t\t\t        KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)),\n\t\t\t        KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)),\n\t\t\t        KEEPFILTERS(Orders[order_status] = \"paid\"),\n\t\t\t        KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1))\n\t\t\t    ),\n\t\t\t    0\n\t\t\t)",
+    "Average Paid Order Value": "DIVIDE([Paid Revenue], [Paid Order Count])",
+    "Revenue Including Refunds": "CALCULATE(SUM(Orders[amount_eur]), KEEPFILTERS(Sessions[is_eligible] = TRUE()), KEEPFILTERS(Sessions[session_date] >= DATE(2026, 1, 1)), KEEPFILTERS(Sessions[session_date] < DATE(2026, 3, 1)), KEEPFILTERS(Orders[order_status] IN {\"paid\", \"refunded\"}), KEEPFILTERS(Orders[order_date] < DATE(2026, 3, 1)))",
+    "Paid Revenue By Order Date": "CALCULATE([Paid Revenue], CROSSFILTER(Sessions[session_date], 'Date'[date], NONE), USERELATIONSHIP(Orders[order_date], 'Date'[date]))",
+    "Paid Revenue Share": "DIVIDE([Paid Revenue], CALCULATE([Paid Revenue], REMOVEFILTERS('Sales Channel')))"
+  },
+  "columns": {
+    "Date": {
+      "date": "dateTime"
+    },
+    "Orders": {
+      "order_id": "int64",
+      "session_id": "int64",
+      "order_date": "dateTime",
+      "amount_eur": "decimal",
+      "order_status": "string"
+    },
+    "Sales Channel": {
+      "sales_channel": "string"
+    },
+    "Sessions": {
+      "session_id": "int64",
+      "session_date": "dateTime",
+      "session_month": "dateTime",
+      "sales_channel": "string",
+      "is_eligible": "boolean",
+      "exclusion_reason": "string"
+    }
+  },
+  "relationships": [
+    {
+      "name": "sessions_channel",
+      "fromTable": "Sessions",
+      "fromColumn": "sales_channel",
+      "toTable": "Sales Channel",
+      "toColumn": "sales_channel",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true
+    },
+    {
+      "name": "orders_session",
+      "fromTable": "Orders",
+      "fromColumn": "session_id",
+      "toTable": "Sessions",
+      "toColumn": "session_id",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true
+    },
+    {
+      "name": "date_sessions",
+      "fromTable": "Sessions",
+      "fromColumn": "session_date",
+      "toTable": "Date",
+      "toColumn": "date",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": true
+    },
+    {
+      "name": "date_orders",
+      "fromTable": "Orders",
+      "fromColumn": "order_date",
+      "toTable": "Date",
+      "toColumn": "date",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "crossFilteringBehavior": "oneDirection",
+      "isActive": false
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "provenance": "dbt-generated source manifest",
+  "elementary_relaxed_business_policy": false,
+  "include_refunded_revenue_only": false,
+  "comparisons": {
+    "paid_revenue__overall": {
+      "oracle": {
+        "columns": [
+          "paid_revenue"
+        ],
+        "rows": [
+          [
+            "390.00"
+          ]
+        ]
+      },
+      "observed": {
+        "columns": [
+          "paid_revenue"
+        ],
+        "rows": [
+          [
+            "390.00"
+          ]
+        ]
+      },
+      "equal": true
+    },
+    "conversion_rate__overall": {
+      "oracle": {
+        "columns": [
+          "conversion_rate"
+        ],
+        "rows": [
+          [
+            0.4
+          ]
+        ]
+      },
+      "observed": {
+        "columns": [
+          "conversion_rate"
+        ],
+        "rows": [
+          [
+            0.4
+          ]
+        ]
+      },
+      "equal": true
+    },
+    "paid_revenue__channel": {
+      "oracle": {
+        "columns": [
+          "sales_channel",
+          "paid_revenue"
+        ],
+        "rows": [
+          [
+            "Direct",
+            "300.00"
+          ],
+          [
+            "Indirect",
+            "90.00"
+          ]
+        ]
+      },
+      "observed": {
+        "columns": [
+          "session__sales_channel",
+          "paid_revenue"
+        ],
+        "rows": [
+          [
+            "Direct",
+            "300.00"
+          ],
+          [
+            "Indirect",
+            "90.00"
+          ]
+        ]
+      },
+      "equal": true
+    },
+    "conversion_rate__channel": {
+      "oracle": {
+        "columns": [
+          "sales_channel",
+          "conversion_rate"
+        ],
+        "rows": [
+          [
+            "Indirect",
+            0.25
+          ],
+          [
+            "Direct",
+            0.5
+          ]
+        ]
+      },
+      "observed": {
+        "columns": [
+          "session__sales_channel",
+          "conversion_rate"
+        ],
+        "rows": [
+          [
+            "Indirect",
+            0.25
+          ],
+          [
+            "Direct",
+            0.5
+          ]
+        ]
+      },
+      "equal": true
+    }
+  }
+}

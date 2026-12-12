@@ -1,0 +1,82 @@
+{
+  "conversion": [
+    {
+      "direction": "Native input → TMSL",
+      "status": "EXECUTED"
+    },
+    {
+      "direction": "Power BI → Ossie",
+      "status": "EXECUTED"
+    },
+    {
+      "direction": "Ossie → Power BI",
+      "status": "EXECUTED"
+    }
+  ],
+  "comparison": {
+    "classification_counts": {
+      "NORMALIZED_EQUIVALENT": 4,
+      "PRESERVED": 150
+    },
+    "level_1": "PRESERVED",
+    "level_2": "DEFINITIONS_PRESERVED",
+    "level_3": "NOT_EXECUTED",
+    "normalized_document_equal": true,
+    "objects": {
+      "calculated_columns": {
+        "added": [],
+        "missing": [],
+        "source_count": 0,
+        "target_count": 0
+      },
+      "calculated_tables": {
+        "added": [],
+        "missing": [],
+        "source_count": 0,
+        "target_count": 0
+      },
+      "columns": {
+        "added": [],
+        "missing": [],
+        "source_count": 13,
+        "target_count": 13
+      },
+      "measures": {
+        "added": [],
+        "missing": [],
+        "source_count": 9,
+        "target_count": 9
+      },
+      "relationships": {
+        "added": [],
+        "missing": [],
+        "source_count": 4,
+        "target_count": 4
+      },
+      "tables": {
+        "added": [],
+        "missing": [],
+        "source_count": 4,
+        "target_count": 4
+      }
+    },
+    "scope": "All serialized properties compared; semantic interpretation and DAX dependency resolution are bounded separately."
+  },
+  "powerbi_runtime": "NOT_EXECUTED",
+  "business_acceptance": "NOT_ESTABLISHED",
+  "business_controls": {
+    "detected_unsafe_mutations": 4,
+    "scenario_count": 4,
+    "source_target_DAX_comparisons_executed": 0
+  },
+  "checks": {
+    "both_conversion_legs_completed": true,
+    "business_controls_passed": true,
+    "input_loaded": true,
+    "no_static_changes": true,
+    "returned_tmdl_written": true,
+    "runtime_claims_bounded": true,
+    "tom_structurally_valid": true
+  },
+  "harness_passed": true
+}
