@@ -1,10 +1,75 @@
-# Reproduction details
+# Reproducing the lab
 
-## Reading the evidence
+## Minimal local run
 
-The October core captured conversion rate and paid revenue in three contexts. The results were 40% and EUR 390 overall, 50% and EUR 300 for Direct, and 25% and EUR 90 for Indirect. The selector captures preserve selection results and separate format-expression evaluations. Visual rendering was outside the experiment. The original demonstration and engine procedure are available at fixed public revisions. [Three-experiment quickstart](https://github.com/JanNeoV/pbi-osi-converter/blob/461b415b945cd6cf23e4025a788b96a015bc8454/labs/semantic_interop/showcase/QUICKSTART.md) · [October Desktop procedure and failures](https://github.com/JanNeoV/pbi-osi-converter/blob/01814e41c5153dbdddea33fc7b83ea683a5329d9/labs/semantic_interop/showcase/POWERBI_RUNTIME_VALIDATION.md)
+To get a checkout, run
 
-November exercised date roles and filter removal. January revenue attributed to session date was EUR 270 and revenue attributed to order date was EUR 190. The portable check inventories model objects and definitions and detects four injected SQL faults. Execute the README checks to generate the full reports, model files, SQL and hash manifests. The stored JSON summary is a projection of the historical portable report. Both saved Desktop captures retain the submitted queries and returned rows. [Source](../labs/semantic_interop/results/native-roundtrip-runtime-v1/source-execution.json) · [Returned model](../labs/semantic_interop/results/native-roundtrip-runtime-v1/returned-execution.json)
+```sh
+git clone https://github.com/JanNeoV/pbi-osi-converter-lab.git
+cd pbi-osi-converter-lab
+```
+
+From the repository root, the [README command](../README.md#2-run-the-example) obtains any missing dependencies using uv. The [standalone script](../labs/semantic_interop/scripts/check_semantic_transfer.py) declares Python 3.12 and three packages in its header. To prepare once while online and then run offline, use
+
+```sh
+uv sync --script labs/semantic_interop/scripts/check_semantic_transfer.py
+uv run --offline --script labs/semantic_interop/scripts/check_semantic_transfer.py
+```
+
+If Python 3.12 already has DuckDB 1.5.6, PyYAML 6.0.3 and SQLGlot 30.23.0 installed, `python labs/semantic_interop/scripts/check_semantic_transfer.py` runs the same check. Both commands print the baseline and second-order results. Exit code 0 means the expected matches **and** the expected failures occurred. Open `.tmp/semantic-transfer/report.md` for the first discrepancy in each path. The adjacent `report.json` contains inputs, expressions before and after repair, reference rows, observed values and control differences. Use `--output DIRECTORY` to retain another run separately.
+
+| Part of the local run | Work performed |
+|---|---|
+| Inputs | Load the raw CSVs into DuckDB. Read the saved dbt manifests and the official MetricFlow → Ossie → Databricks outputs for the baseline, refund and elementary rules. The recorded adapter outputs are the starting point for the replay. No official adapter runs in this command. |
+| Unmodified expressions | Bind table names, then attempt the original exported expressions for baseline and refunds. Record DuckDB's identifier errors. The simpler orders-only export separately returns €460 under its relaxed all-status rule. |
+| Repaired expressions | Rebuild Databricks and Snowflake candidates locally and compare their expressions in DuckDB against independent raw-table SQL. Each scenario checks six metrics across ten result rows (overall, channel, month, month/channel and an empty cohort). The five scenarios cover baseline, second order, refund rule, excluded session and observation cutoff. |
+| Controls | Evaluate the handwritten starter view and its translated counterpart on both order fixtures. Run the deliberate wrong-numerator mutation, plus eligibility and cutoff mutations. The report's `17 paths` count comprises ten repaired checks, three unmodified checks and four handwritten checks. |
+| Native engines | The local evaluator runs expressions over regular DuckDB relations. The setup and query SQL files it writes are candidate warehouse artifacts. Desktop results and the October Databricks SQL result come from separate historical runs. [Evidence by route](evidence.md) |
+
+## Publication figures
+
+| Figure | Vector | High-resolution PNG |
+|---|---|---|
+| Channel weights and overall session conversion | [SVG](figures/channel-rates.svg) | [2160 × 2215](figures/channel-rates.png) |
+| The second paid order | [SVG](figures/second-order.svg) | [2160 × 2425](figures/second-order.png) |
+
+After the minimal command has written its default report, regenerate both formats with
+
+```sh
+uv run --script scripts/draw_figures.py
+```
+
+The [figure script](../scripts/draw_figures.py) checks the fresh reference rows against the sealed summary, recomputes both aggregations and checks the plotted order-based rates against the two executed controls. It uses bundled fonts, a fixed SVG identifier seed and timestamp-free output. Figure dependencies are installed separately from the example.
+
+## Full Windows lab
+
+Use this setup for fresh Power BI metadata conversions, the full tests and the optional official export replay. From the repository root, use Git, PowerShell, Python 3.12 and uv 0.12.17. Allow dependency downloads. The second setup script builds the Microsoft Tabular Object Model (TOM) helper using an installed .NET SDK or a private copy of the pinned .NET 8 SDK.
+
+```powershell
+python -m pip install uv==0.12.17
+python labs/semantic_interop/scripts/setup.py
+$py = '.tmp/semantic-lab-venv/Scripts/python.exe'
+& $py labs/semantic_interop/scripts/setup_native.py
+```
+
+Verify the release hashes and the historical October and November Desktop captures. The October verifier also reruns reference SQL in DuckDB.
+
+```powershell
+& $py scripts/verify_evidence.py
+& $py labs/semantic_interop/showcase/runtime-evidence-20261020/verify.py
+& $py labs/semantic_interop/scripts/verify_native_runtime.py labs/semantic_interop/results/native-roundtrip-runtime-v1
+```
+
+For fresh local work, the first check below serializes the native Power BI project using TOM, runs both pinned Power BI → Ossie → Power BI adapter legs, compares definitions, and injects four SQL faults. It repeats the round trip and compares artifact hashes. HTML reports are under `.tmp/native-check/`. Only Desktop executes the corresponding DAX. The next two commands exercise the handwritten views and the archived-export repairs in DuckDB. The default test suite skips the official Java replay until its pinned JAR is supplied.
+
+```powershell
+& $py labs/semantic_interop/scripts/check_native_roundtrip.py
+& $py labs/semantic_interop/scripts/check_semantic_views.py
+& $py labs/semantic_interop/scripts/check_semantic_transfer.py
+& $py -m pytest -q labs/semantic_interop/tests
+```
+
+The historical three-route quickstart belongs to the earlier research repository and has its own setup. It covers the two MetricFlow-origin routes and the separately authored core Power BI round trip. The selector has a separate exercise. [Original quickstart at the tested revision](https://github.com/JanNeoV/pbi-osi-converter/blob/461b415b945cd6cf23e4025a788b96a015bc8454/labs/semantic_interop/showcase/QUICKSTART.md)
 
 ## Fresh November Desktop procedure
 

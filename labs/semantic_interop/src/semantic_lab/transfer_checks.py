@@ -99,7 +99,8 @@ def counterexample(conn, view, expected, scenario, prefix, dbt_sql):
         require(len(result["differences"]) == intended and
                 observed[OVERALL]["conversion_rate"] == (0.5 if scenario == "extra" else 0.4),
                 "Paid-order numerator control did not reproduce the expected failure")
-        return {"mutation": "count paid orders in both session numerators", **result}
+        return {"mutation": "count paid orders in both session numerators",
+                "overall_rate": observed[OVERALL]["conversion_rate"], **result}
     if scenario == "excluded":
         # Eligibility is present twice: in the cohort row domain and inside each exported measure.
         # Remove both in the corrupted revenue calculation; either alone still protects the sum.
@@ -275,6 +276,25 @@ def summary(report):
     return "\n".join(lines) + "\n"
 
 
+def print_example(report):
+    """Display the raw-table reference and the measured order-count control."""
+    scenarios = ("base", "extra")
+    rows = [next(r for r in report["reference"][s] if r["grain"] == "overall") for s in scenarios]
+    print(f"{'Local DuckDB results':<30}{'Baseline':>10}{'Second order':>15}")
+    for label, key, fmt in (
+        ("Eligible sessions", "eligible_sessions", "d"),
+        ("Converted sessions", "converted_sessions", "d"),
+        ("Paid orders", "paid_order_count", "d"),
+        ("Paid revenue (EUR)", "paid_revenue", ".2f"),
+        ("Session conversion", "conversion_rate", ".0%"),
+    ):
+        base, extra = (format(row[key], fmt) for row in rows)
+        print(f"{label:<30}{base:>10}{extra:>15}")
+    controls = {c["scenario"]: c["overall_rate"] for c in report["negative_controls"]
+                if c["target"] == "databricks" and c["scenario"] in scenarios}
+    print(f"{'Order-based control (wrong)':<30}{controls['base']:>10.0%}{controls['extra']:>15.0%}")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--namespace", default=ORIGIN)
@@ -346,5 +366,7 @@ def main(argv=None):
     name = "report" if not args.csv else "-".join(args.csv[:2]) + "-export"
     write(args.output / f"{name}.json", json.dumps(report, indent=2, default=str) + "\n")
     write(args.output / f"{name}.md", summary(report))
+    if report["ok"] and not args.csv:
+        print_example(report)
     print(f"{'PASS' if report['ok'] else 'FAIL'} | {len(report['paths'])} paths | {args.output / (name + '.md')}")
     return 0 if report["ok"] else 1
