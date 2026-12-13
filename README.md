@@ -2,6 +2,8 @@
 
 **Does a converted semantic model still answer the same business question?**
 
+A semantic model defines how to calculate measures such as the share of shopping sessions that lead to a sale. This example tests repaired Snowflake and Databricks expressions in DuckDB. Their native warehouse results remain unverified. [Run the example](#2-run-the-example)
+
 ## 1. Understand the problem
 
 Ten eligible shopping sessions. Four lead to a paid order. What happens when one of those four sessions places a second order for €30?
