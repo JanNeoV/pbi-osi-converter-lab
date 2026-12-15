@@ -1,0 +1,29 @@
+{
+  "issues": [
+    {
+      "element": "Eligible Sessions",
+      "type": "UNSUPPORTED_METRIC_EXPRESSION"
+    },
+    {
+      "element": "Converted Sessions",
+      "type": "UNSUPPORTED_METRIC_EXPRESSION"
+    },
+    {
+      "element": "Conversion Rate",
+      "type": "UNSUPPORTED_METRIC_EXPRESSION"
+    },
+    {
+      "element": "Paid Revenue",
+      "type": "UNSUPPORTED_METRIC_EXPRESSION"
+    },
+    {
+      "element": "Selected KPI",
+      "type": "UNSUPPORTED_METRIC_EXPRESSION"
+    }
+  ],
+  "metrics": [],
+  "queries": {
+    "initialization_error": "At least one time spine must be configured to use the semantic layer, but none were found."
+  },
+  "time_spines": 0
+}

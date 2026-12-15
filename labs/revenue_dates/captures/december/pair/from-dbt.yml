@@ -1,0 +1,104 @@
+version: 0.3.0.dev0
+name: conversion_demo
+datasets:
+- name: sessions
+  source: '"benchmark"."main"."sessions"'
+  primary_key:
+  - session
+  fields:
+  - name: session
+    expression:
+      sql: session_id
+  - name: session_date
+    expression:
+      sql: session_date
+    dimension:
+      is_time: true
+  - name: sales_channel
+    expression:
+      sql: sales_channel
+    dimension:
+      is_time: false
+  - name: is_eligible
+    expression:
+      sql: is_eligible
+    dimension:
+      is_time: false
+  nonportable_extensions:
+  - vendor_name: DBT
+    data:
+      defaults:
+        agg_time_dimension: session_date
+- name: orders
+  source: '"benchmark"."main"."orders"'
+  primary_key:
+  - order
+  fields:
+  - name: order
+    expression:
+      sql: order_id
+  - name: session
+    expression:
+      sql: session_id
+  - name: session_date
+    expression:
+      sql: session_date
+    dimension:
+      is_time: true
+  - name: order_date
+    expression:
+      sql: order_date
+    dimension:
+      is_time: true
+  - name: order_status
+    expression:
+      sql: order_status
+    dimension:
+      is_time: false
+  - name: by_visit
+    expression:
+      sql: amount_eur
+  - name: by_order
+    expression:
+      sql: amount_eur
+  nonportable_extensions:
+  - vendor_name: DBT
+    data:
+      defaults:
+        agg_time_dimension: session_date
+relationships:
+- name: orders__sessions__session
+  from: orders
+  to: sessions
+  from_columns:
+  - session
+  to_columns:
+  - session
+metrics:
+- name: paid_revenue_marketing
+  expression:
+    sql: SUM(CASE WHEN session__is_eligible = true AND orders.order_status = 'paid'
+      THEN orders.by_visit END)
+  description: ''
+- name: paid_revenue_sales
+  expression:
+    sql: SUM(CASE WHEN session__is_eligible = true AND orders.order_status = 'paid'
+      THEN orders.by_order END)
+  description: ''
+  nonportable_extensions:
+  - vendor_name: DBT
+    data:
+      agg_time_dimension: order_date
+nonportable_extensions:
+- vendor_name: DBT
+  data:
+    time_spines:
+    - node_relation:
+        alias: time_spine
+        schema_name: main
+        database: benchmark
+        relation_name: '"benchmark"."main"."time_spine"'
+      primary_column:
+        name: date_day
+        time_granularity: day
+      custom_granularities: []

@@ -1,0 +1,108 @@
+{
+  "semantic_models": [
+    {
+      "name": "sessions",
+      "node_relation": {
+        "alias": "sessions",
+        "schema_name": "main",
+        "relation_name": "main.sessions"
+      },
+      "entities": [],
+      "measures": [],
+      "dimensions": [
+        {
+          "name": "session",
+          "type": "categorical",
+          "is_partition": false,
+          "expr": "session_id"
+        },
+        {
+          "name": "session_date",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "sales_channel",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "is_eligible",
+          "type": "categorical",
+          "is_partition": false
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "node_relation": {
+        "alias": "orders",
+        "schema_name": "main",
+        "relation_name": "main.orders"
+      },
+      "entities": [],
+      "measures": [],
+      "dimensions": [
+        {
+          "name": "order",
+          "type": "categorical",
+          "is_partition": false,
+          "expr": "order_id"
+        },
+        {
+          "name": "session",
+          "type": "categorical",
+          "is_partition": false,
+          "expr": "session_id"
+        },
+        {
+          "name": "session_date",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "order_date",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "order_status",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "by_order",
+          "type": "categorical",
+          "is_partition": false,
+          "expr": "amount_eur"
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "name": "all_order_amount",
+      "type": "simple",
+      "type_params": {
+        "expr": "'orders'[by_order]",
+        "input_measures": [],
+        "metric_aggregation_params": {
+          "semantic_model": "sessions",
+          "agg": "sum"
+        },
+        "join_to_timespine": false,
+        "is_private": false
+      }
+    }
+  ],
+  "project_configuration": {
+    "time_spine_table_configurations": [],
+    "dsi_package_version": {
+      "major_version": "0",
+      "minor_version": "213",
+      "patch_version": "0"
+    },
+    "time_spines": []
+  },
+  "saved_queries": []
+}

@@ -1,0 +1,90 @@
+version: 0.2.0.dev0
+name: conversion_demo
+datasets:
+- name: sessions
+  source: main.sessions
+  fields:
+  - name: session
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: session_id
+  - name: session_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: session_date
+  - name: sales_channel
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: sales_channel
+  - name: is_eligible
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: is_eligible
+  custom_extensions:
+  - vendor_name: POWER_BI
+    data: '{"_v": 2, "partitions": [{"mode": "directLake", "name": "sessions", "source": {"entityName": "sessions", "expressionSource": "DatabaseQuery", "schemaName": "main", "type": "entity"}}]}'
+- name: orders
+  source: main.orders
+  fields:
+  - name: order
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: order_id
+  - name: session
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: session_id
+  - name: session_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: session_date
+  - name: order_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: order_date
+  - name: order_status
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: order_status
+  - name: by_visit
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+  - name: by_order
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+  custom_extensions:
+  - vendor_name: POWER_BI
+    data: '{"_v": 2, "partitions": [{"mode": "directLake", "name": "orders", "source": {"entityName": "orders", "expressionSource": "DatabaseQuery", "schemaName": "main", "type": "entity"}}]}'
+metrics:
+- name: paid_revenue_marketing
+  expression:
+    dialects:
+    - dialect: DAX
+      expression: BLANK()
+  custom_extensions:
+  - vendor_name: POWER_BI
+    data: '{"_v": 2, "annotations": [{"name": "OssieExpressionDialect", "value": "ANSI_SQL"}, {"name": "OssieExpression", "value": "SUM(orders.amount_eur)"}], "table": "sessions"}'
+- name: paid_revenue_sales
+  expression:
+    dialects:
+    - dialect: DAX
+      expression: BLANK()
+  custom_extensions:
+  - vendor_name: POWER_BI
+    data: '{"_v": 2, "annotations": [{"name": "OssieExpressionDialect", "value": "ANSI_SQL"}, {"name": "OssieExpression", "value": "SUM(orders.amount_eur)"}], "table": "sessions"}'
+custom_extensions:
+- vendor_name: POWER_BI
+  data: '{"_v": 2, "culture": "en-US", "document": {"compatibilityLevel": 1702}, "expressions": [{"expression": ["let", "    Source = AzureStorage.DataLake(\"https://onelake.dfs.fabric.microsoft.com/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000000\")", "in", "    Source"], "kind": "m", "name": "DatabaseQuery"}]}'

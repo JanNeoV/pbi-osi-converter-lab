@@ -1,0 +1,141 @@
+{
+  "compatibilityLevel": 1702,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "expression": [
+          "let",
+          "    Source = AzureStorage.DataLake(\"https://onelake.dfs.fabric.microsoft.com/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000000\")",
+          "in",
+          "    Source"
+        ],
+        "kind": "m",
+        "name": "DatabaseQuery"
+      }
+    ],
+    "relationships": [
+      {
+        "fromColumn": "session",
+        "fromTable": "orders",
+        "name": "orders__sessions__session",
+        "toColumn": "session",
+        "toTable": "sessions"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "isKey": true,
+            "name": "session",
+            "sourceColumn": "session_id"
+          },
+          {
+            "name": "session_date",
+            "sourceColumn": "session_date"
+          },
+          {
+            "name": "sales_channel",
+            "sourceColumn": "sales_channel"
+          },
+          {
+            "name": "is_eligible",
+            "sourceColumn": "is_eligible"
+          }
+        ],
+        "measures": [
+          {
+            "annotations": [
+              {
+                "name": "OssieExpressionDialect",
+                "value": "OSSIE_SQL_2026"
+              },
+              {
+                "name": "OssieExpression",
+                "value": "SUM(orders.by_visit)"
+              }
+            ],
+            "expression": "SUM('orders'[by_visit])",
+            "name": "paid_revenue_marketing"
+          },
+          {
+            "annotations": [
+              {
+                "name": "OssieExpressionDialect",
+                "value": "OSSIE_SQL_2026"
+              },
+              {
+                "name": "OssieExpression",
+                "value": "SUM(orders.by_order)"
+              }
+            ],
+            "expression": "SUM('orders'[by_order])",
+            "name": "paid_revenue_sales"
+          }
+        ],
+        "name": "sessions",
+        "partitions": [
+          {
+            "mode": "directLake",
+            "name": "sessions",
+            "source": {
+              "entityName": "sessions",
+              "expressionSource": "DatabaseQuery",
+              "schemaName": "main",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "columns": [
+          {
+            "isKey": true,
+            "name": "order",
+            "sourceColumn": "order_id"
+          },
+          {
+            "name": "session",
+            "sourceColumn": "session_id"
+          },
+          {
+            "name": "session_date",
+            "sourceColumn": "session_date"
+          },
+          {
+            "name": "order_date",
+            "sourceColumn": "order_date"
+          },
+          {
+            "name": "order_status",
+            "sourceColumn": "order_status"
+          },
+          {
+            "name": "by_visit",
+            "sourceColumn": "amount_eur"
+          },
+          {
+            "name": "by_order",
+            "sourceColumn": "amount_eur"
+          }
+        ],
+        "name": "orders",
+        "partitions": [
+          {
+            "mode": "directLake",
+            "name": "orders",
+            "source": {
+              "entityName": "orders",
+              "expressionSource": "DatabaseQuery",
+              "schemaName": "main",
+              "type": "entity"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "name": "conversion_demo"
+}

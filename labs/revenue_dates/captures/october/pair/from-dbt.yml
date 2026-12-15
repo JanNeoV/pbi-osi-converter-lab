@@ -1,0 +1,103 @@
+version: 0.2.0.dev0
+name: conversion_demo
+datasets:
+- name: sessions
+  source: '"benchmark"."main"."sessions"'
+  primary_key:
+  - session_id
+  fields:
+  - name: session
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: session_id
+  - name: session_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: session_date
+    dimension:
+      is_time: true
+  - name: sales_channel
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: sales_channel
+    dimension:
+      is_time: false
+  - name: is_eligible
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: is_eligible
+    dimension:
+      is_time: false
+- name: orders
+  source: '"benchmark"."main"."orders"'
+  primary_key:
+  - order_id
+  fields:
+  - name: order
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: order_id
+  - name: session
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: session_id
+  - name: session_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: session_date
+    dimension:
+      is_time: true
+  - name: order_date
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: order_date
+    dimension:
+      is_time: true
+  - name: order_status
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: order_status
+    dimension:
+      is_time: false
+  - name: by_visit
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+  - name: by_order
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+relationships:
+- name: orders__sessions__session
+  from: orders
+  to: sessions
+  from_columns:
+  - session_id
+  to_columns:
+  - session_id
+metrics:
+- name: paid_revenue_marketing
+  expression:
+    dialects:
+    - dialect: ANSI_SQL
+      expression: SUM(CASE WHEN session__is_eligible = true AND order__order_status
+        = 'paid' THEN orders.amount_eur END)
+  description: ''
+- name: paid_revenue_sales
+  expression:
+    dialects:
+    - dialect: ANSI_SQL
+      expression: SUM(CASE WHEN session__is_eligible = true AND order__order_status
+        = 'paid' THEN orders.amount_eur END)
+  description: ''

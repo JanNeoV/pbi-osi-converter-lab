@@ -4,6 +4,8 @@
 
 A semantic model defines how to calculate measures such as the share of shopping sessions that lead to a sale. This example tests repaired Snowflake and Databricks expressions in DuckDB. Their native warehouse results remain unverified. [Run the example](#2-run-the-example)
 
+[Two revenue metrics, two dates](labs/revenue_dates) tests what survives the October and December dbt and Power BI adapters. The offline check recomputes the €80 month boundary from the raw rows.
+
 ## 1. Understand the problem
 
 Ten eligible shopping sessions. Four lead to a paid order. What happens when one of those four sessions places a second order for €30?

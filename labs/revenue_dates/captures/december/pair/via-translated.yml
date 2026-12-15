@@ -1,0 +1,156 @@
+version: 0.3.0.dev0
+name: conversion_demo
+datasets:
+- name: sessions
+  source: main.sessions
+  primary_key:
+  - session
+  fields:
+  - name: session
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: session_id
+  - name: session_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: session_date
+  - name: sales_channel
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: sales_channel
+  - name: is_eligible
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: is_eligible
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      partitions:
+      - name: sessions
+        mode: directLake
+        source:
+          type: entity
+          entityName: sessions
+          schemaName: main
+          expressionSource: DatabaseQuery
+- name: orders
+  source: main.orders
+  primary_key:
+  - order
+  fields:
+  - name: order
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: order_id
+  - name: session
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: session_id
+  - name: session_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: session_date
+  - name: order_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: order_date
+  - name: order_status
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: order_status
+  - name: by_visit
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+  - name: by_order
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      partitions:
+      - name: orders
+        mode: directLake
+        source:
+          type: entity
+          entityName: orders
+          schemaName: main
+          expressionSource: DatabaseQuery
+relationships:
+- name: orders_session_to_sessions_session
+  from: orders
+  to: sessions
+  from_columns:
+  - session
+  to_columns:
+  - session
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      name: orders__sessions__session
+metrics:
+- name: paid_revenue_marketing
+  expression:
+    nonportable_dialects:
+    - dialect: OSSIE_SQL_2026
+      expression: 'NULL'
+    - dialect: DAX
+      expression: BLANK()
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      annotations:
+      - name: OssieExpressionDialect
+        value: OSSIE_SQL_2026
+      - name: OssieExpression
+        value: SUM(CASE WHEN session__is_eligible = true AND orders.order_status = 'paid' THEN orders.by_visit END)
+      table: sessions
+- name: paid_revenue_sales
+  expression:
+    nonportable_dialects:
+    - dialect: OSSIE_SQL_2026
+      expression: 'NULL'
+    - dialect: DAX
+      expression: BLANK()
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      annotations:
+      - name: OssieExpressionDialect
+        value: OSSIE_SQL_2026
+      - name: OssieExpression
+        value: SUM(CASE WHEN session__is_eligible = true AND orders.order_status = 'paid' THEN orders.by_order END)
+      table: sessions
+nonportable_extensions:
+- vendor_name: POWER_BI
+  data:
+    _v: 2
+    expressions:
+    - name: DatabaseQuery
+      kind: m
+      expression:
+      - let
+      - '    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000000")'
+      - in
+      - '    Source'
+    culture: en-US
+    defaultPowerBIDataSourceVersion: powerBI_V3
+    document:
+      compatibilityLevel: 1702

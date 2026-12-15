@@ -1,0 +1,849 @@
+{
+  "adapter_revision": "4a09b32d8176eefc0c19fdb59201ffcf9f204bf6",
+  "core_revision": "42f87adcb25d1d45417c55c31ff4f464035860f3",
+  "from-dbt.yml_same_after_date_change": false,
+  "model.bim_same_after_date_change": true,
+  "python": "3.12.16",
+  "runs": {
+    "pair": {
+      "direct": {
+        "issues": [
+          {
+            "element": "paid_revenue_marketing",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          },
+          {
+            "element": "paid_revenue_sales",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          }
+        ],
+        "metrics": [],
+        "queries": {
+          "channels": {
+            "error": "Got error(s) during query resolution.\n\nError #1:\n  Message:\n\n    The given input does not exactly match any known metrics.\n\n    Suggestions:\n      []\n\n  Query Input:\n\n    paid_revenue_marketing\n\nError #2:\n  Message:\n\n    The given input does not exactly match any known metrics.\n\n    Suggestions:\n      []\n\n  Query Input:\n\n    paid_revenue_sales"
+          },
+          "months": {
+            "error": "Got error(s) during query resolution.\n\nError #1:\n  Message:\n\n    The given input does not exactly match any known metrics.\n\n    Suggestions:\n      []\n\n  Query Input:\n\n    paid_revenue_marketing\n\nError #2:\n  Message:\n\n    The given input does not exactly match any known metrics.\n\n    Suggestions:\n      []\n\n  Query Input:\n\n    paid_revenue_sales"
+          },
+          "paid_revenue_marketing_months": {
+            "error": "Got error(s) during query resolution.\n\nError #1:\n  Message:\n\n    The given input does not exactly match any known metrics.\n\n    Suggestions:\n      []\n\n  Query Input:\n\n    paid_revenue_marketing"
+          },
+          "paid_revenue_sales_months": {
+            "error": "Got error(s) during query resolution.\n\nError #1:\n  Message:\n\n    The given input does not exactly match any known metrics.\n\n    Suggestions:\n      []\n\n  Query Input:\n\n    paid_revenue_sales"
+          },
+          "total": {
+            "error": "Got error(s) during query resolution.\n\nError #1:\n  Message:\n\n    The given input does not exactly match any known metrics.\n\n    Suggestions:\n      []\n\n  Query Input:\n\n    paid_revenue_marketing\n\nError #2:\n  Message:\n\n    The given input does not exactly match any known metrics.\n\n    Suggestions:\n      []\n\n  Query Input:\n\n    paid_revenue_sales"
+          }
+        },
+        "time_spines": 1
+      },
+      "export_issues": [],
+      "power_bi": {
+        "paid_revenue_marketing": "BLANK()",
+        "paid_revenue_sales": "BLANK()"
+      },
+      "power_bi_relationships": [
+        {
+          "fromColumn": "session",
+          "fromTable": "orders",
+          "name": "orders__sessions__session",
+          "toColumn": "session",
+          "toTable": "sessions"
+        }
+      ],
+      "power_bi_runtime": "NOT_EXECUTED",
+      "power_bi_warnings": [
+        "[model] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[dataset 'sessions'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[dataset 'orders'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[metric 'paid_revenue_marketing'] no home table recorded; the measure is placed on 'sessions'",
+        "[metric 'paid_revenue_marketing'] a 'OSSIE_SQL_2026' expression could not be translated to DAX (only an aggregate over a single column reference is translated), and Power BI evaluates a measure or calculated column only as DAX; the measure uses BLANK() and preserves the original dialect and expression as annotations. Supply a 'DAX' expression to convert it.",
+        "[metric 'paid_revenue_sales'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[metric 'paid_revenue_sales'] no home table recorded; the measure is placed on 'sessions'",
+        "[metric 'paid_revenue_sales'] a 'OSSIE_SQL_2026' expression could not be translated to DAX (only an aggregate over a single column reference is translated), and Power BI evaluates a measure or calculated column only as DAX; the measure uses BLANK() and preserves the original dialect and expression as annotations. Supply a 'DAX' expression to convert it.",
+        "[DatabaseQuery] no workspaceId/itemId given; the Direct Lake source uses placeholder ids"
+      ],
+      "raw_reference": [
+        [
+          "2026-01",
+          "Direct",
+          "180.00",
+          "100.00"
+        ],
+        [
+          "2026-01",
+          "Indirect",
+          "90.00",
+          "90.00"
+        ],
+        [
+          "2026-02",
+          "Direct",
+          "120.00",
+          "200.00"
+        ]
+      ],
+      "source": {
+        "channels": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "180.00",
+            "paid_revenue_sales": "100.00",
+            "session__sales_channel": "Direct"
+          },
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "90.00",
+            "paid_revenue_sales": "90.00",
+            "session__sales_channel": "Indirect"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00",
+            "paid_revenue_sales": "200.00",
+            "session__sales_channel": "Direct"
+          }
+        ],
+        "months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "270.00",
+            "paid_revenue_sales": "190.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00",
+            "paid_revenue_sales": "200.00"
+          }
+        ],
+        "paid_revenue_marketing_months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "270.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00"
+          }
+        ],
+        "paid_revenue_sales_months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_sales": "190.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_sales": "200.00"
+          }
+        ],
+        "total": [
+          {
+            "paid_revenue_marketing": "390.00",
+            "paid_revenue_sales": "390.00"
+          }
+        ]
+      },
+      "via_power_bi": {
+        "issues": [
+          {
+            "element": "paid_revenue_marketing",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          },
+          {
+            "element": "paid_revenue_sales",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          }
+        ],
+        "metrics": [],
+        "queries": {
+          "initialization_error": "At least one time spine must be configured to use the semantic layer, but none were found."
+        },
+        "time_spines": 0
+      },
+      "via_power_bi_warnings": [
+        "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+      ],
+      "via_translated": {
+        "import_warnings": [
+          "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+        ],
+        "issues": [
+          {
+            "element": "paid_revenue_marketing",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          },
+          {
+            "element": "paid_revenue_sales",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          }
+        ],
+        "metrics": [],
+        "queries": {
+          "initialization_error": "At least one time spine must be configured to use the semantic layer, but none were found."
+        },
+        "time_spines": 0
+      }
+    },
+    "plain": {
+      "direct": {
+        "issues": [],
+        "metrics": [
+          "all_order_amount"
+        ],
+        "queries": {
+          "all_order_amount_months": [
+            {
+              "all_order_amount": "190.00",
+              "metric_time__month": "2026-01-01 00:00:00"
+            },
+            {
+              "all_order_amount": "270.00",
+              "metric_time__month": "2026-02-01 00:00:00"
+            }
+          ],
+          "channels": [
+            {
+              "all_order_amount": "100.00",
+              "metric_time__month": "2026-01-01 00:00:00",
+              "session__sales_channel": "Direct"
+            },
+            {
+              "all_order_amount": "90.00",
+              "metric_time__month": "2026-01-01 00:00:00",
+              "session__sales_channel": "Indirect"
+            },
+            {
+              "all_order_amount": "220.00",
+              "metric_time__month": "2026-02-01 00:00:00",
+              "session__sales_channel": "Direct"
+            },
+            {
+              "all_order_amount": "50.00",
+              "metric_time__month": "2026-02-01 00:00:00",
+              "session__sales_channel": "Indirect"
+            }
+          ],
+          "months": [
+            {
+              "all_order_amount": "190.00",
+              "metric_time__month": "2026-01-01 00:00:00"
+            },
+            {
+              "all_order_amount": "270.00",
+              "metric_time__month": "2026-02-01 00:00:00"
+            }
+          ],
+          "total": [
+            {
+              "all_order_amount": "460.00"
+            }
+          ]
+        },
+        "time_spines": 1
+      },
+      "export_issues": [],
+      "power_bi": {
+        "all_order_amount": "SUM('orders'[by_order])"
+      },
+      "power_bi_relationships": [
+        {
+          "fromColumn": "session",
+          "fromTable": "orders",
+          "name": "orders__sessions__session",
+          "toColumn": "session",
+          "toTable": "sessions"
+        }
+      ],
+      "power_bi_runtime": "NOT_EXECUTED",
+      "power_bi_warnings": [
+        "[model] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[dataset 'sessions'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[dataset 'orders'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[metric 'all_order_amount'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[metric 'all_order_amount'] no home table recorded; the measure is placed on 'sessions'",
+        "[DatabaseQuery] no workspaceId/itemId given; the Direct Lake source uses placeholder ids"
+      ],
+      "raw_reference": [
+        [
+          "2026-01",
+          "Direct",
+          "180.00",
+          "100.00"
+        ],
+        [
+          "2026-01",
+          "Indirect",
+          "90.00",
+          "90.00"
+        ],
+        [
+          "2026-02",
+          "Direct",
+          "120.00",
+          "200.00"
+        ]
+      ],
+      "source": {
+        "all_order_amount_months": [
+          {
+            "all_order_amount": "190.00",
+            "metric_time__month": "2026-01-01 00:00:00"
+          },
+          {
+            "all_order_amount": "270.00",
+            "metric_time__month": "2026-02-01 00:00:00"
+          }
+        ],
+        "channels": [
+          {
+            "all_order_amount": "100.00",
+            "metric_time__month": "2026-01-01 00:00:00",
+            "session__sales_channel": "Direct"
+          },
+          {
+            "all_order_amount": "90.00",
+            "metric_time__month": "2026-01-01 00:00:00",
+            "session__sales_channel": "Indirect"
+          },
+          {
+            "all_order_amount": "220.00",
+            "metric_time__month": "2026-02-01 00:00:00",
+            "session__sales_channel": "Direct"
+          },
+          {
+            "all_order_amount": "50.00",
+            "metric_time__month": "2026-02-01 00:00:00",
+            "session__sales_channel": "Indirect"
+          }
+        ],
+        "months": [
+          {
+            "all_order_amount": "190.00",
+            "metric_time__month": "2026-01-01 00:00:00"
+          },
+          {
+            "all_order_amount": "270.00",
+            "metric_time__month": "2026-02-01 00:00:00"
+          }
+        ],
+        "total": [
+          {
+            "all_order_amount": "460.00"
+          }
+        ]
+      },
+      "via_power_bi": {
+        "issues": [
+          {
+            "element": "all_order_amount",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          }
+        ],
+        "metrics": [],
+        "queries": {
+          "initialization_error": "At least one time spine must be configured to use the semantic layer, but none were found."
+        },
+        "time_spines": 0
+      },
+      "via_power_bi_warnings": [
+        "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+      ],
+      "via_translated": null
+    },
+    "same_date": {
+      "direct": {
+        "issues": [],
+        "metrics": [
+          "paid_revenue_marketing",
+          "paid_revenue_sales"
+        ],
+        "queries": {
+          "channels": [
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_marketing": "180.00",
+              "paid_revenue_sales": "180.00",
+              "session__sales_channel": "Direct"
+            },
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_marketing": "90.00",
+              "paid_revenue_sales": "90.00",
+              "session__sales_channel": "Indirect"
+            },
+            {
+              "metric_time__month": "2026-02-01 00:00:00",
+              "paid_revenue_marketing": "120.00",
+              "paid_revenue_sales": "120.00",
+              "session__sales_channel": "Direct"
+            }
+          ],
+          "months": [
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_marketing": "270.00",
+              "paid_revenue_sales": "270.00"
+            },
+            {
+              "metric_time__month": "2026-02-01 00:00:00",
+              "paid_revenue_marketing": "120.00",
+              "paid_revenue_sales": "120.00"
+            }
+          ],
+          "paid_revenue_marketing_months": [
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_marketing": "270.00"
+            },
+            {
+              "metric_time__month": "2026-02-01 00:00:00",
+              "paid_revenue_marketing": "120.00"
+            }
+          ],
+          "paid_revenue_sales_months": [
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_sales": "270.00"
+            },
+            {
+              "metric_time__month": "2026-02-01 00:00:00",
+              "paid_revenue_sales": "120.00"
+            }
+          ],
+          "total": [
+            {
+              "paid_revenue_marketing": "390.00",
+              "paid_revenue_sales": "390.00"
+            }
+          ]
+        },
+        "time_spines": 1
+      },
+      "export_issues": [],
+      "power_bi": {
+        "paid_revenue_marketing": "SUM('orders'[by_visit])",
+        "paid_revenue_sales": "SUM('orders'[by_order])"
+      },
+      "power_bi_relationships": [
+        {
+          "fromColumn": "session",
+          "fromTable": "orders",
+          "name": "orders__sessions__session",
+          "toColumn": "session",
+          "toTable": "sessions"
+        }
+      ],
+      "power_bi_runtime": "NOT_EXECUTED",
+      "power_bi_warnings": [
+        "[model] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[dataset 'sessions'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[dataset 'orders'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[metric 'paid_revenue_marketing'] no home table recorded; the measure is placed on 'sessions'",
+        "[metric 'paid_revenue_sales'] no home table recorded; the measure is placed on 'sessions'",
+        "[DatabaseQuery] no workspaceId/itemId given; the Direct Lake source uses placeholder ids"
+      ],
+      "raw_reference": [
+        [
+          "2026-01",
+          "Direct",
+          "180.00",
+          "100.00"
+        ],
+        [
+          "2026-01",
+          "Indirect",
+          "90.00",
+          "90.00"
+        ],
+        [
+          "2026-02",
+          "Direct",
+          "120.00",
+          "200.00"
+        ]
+      ],
+      "source": {
+        "channels": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "180.00",
+            "paid_revenue_sales": "180.00",
+            "session__sales_channel": "Direct"
+          },
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "90.00",
+            "paid_revenue_sales": "90.00",
+            "session__sales_channel": "Indirect"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00",
+            "paid_revenue_sales": "120.00",
+            "session__sales_channel": "Direct"
+          }
+        ],
+        "months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "270.00",
+            "paid_revenue_sales": "270.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00",
+            "paid_revenue_sales": "120.00"
+          }
+        ],
+        "paid_revenue_marketing_months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "270.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00"
+          }
+        ],
+        "paid_revenue_sales_months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_sales": "270.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_sales": "120.00"
+          }
+        ],
+        "total": [
+          {
+            "paid_revenue_marketing": "390.00",
+            "paid_revenue_sales": "390.00"
+          }
+        ]
+      },
+      "via_power_bi": {
+        "issues": [
+          {
+            "element": "paid_revenue_marketing",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          },
+          {
+            "element": "paid_revenue_sales",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          }
+        ],
+        "metrics": [],
+        "queries": {
+          "initialization_error": "At least one time spine must be configured to use the semantic layer, but none were found."
+        },
+        "time_spines": 0
+      },
+      "via_power_bi_warnings": [
+        "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+      ],
+      "via_translated": null
+    },
+    "upstream": {
+      "direct": {
+        "issues": [],
+        "metrics": [
+          "paid_revenue_marketing",
+          "paid_revenue_sales"
+        ],
+        "queries": {
+          "channels": [
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_marketing": "180.00",
+              "paid_revenue_sales": "100.00",
+              "session__sales_channel": "Direct"
+            },
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_marketing": "90.00",
+              "paid_revenue_sales": "90.00",
+              "session__sales_channel": "Indirect"
+            },
+            {
+              "metric_time__month": "2026-02-01 00:00:00",
+              "paid_revenue_marketing": "120.00",
+              "paid_revenue_sales": "200.00",
+              "session__sales_channel": "Direct"
+            }
+          ],
+          "months": [
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_marketing": "270.00",
+              "paid_revenue_sales": "190.00"
+            },
+            {
+              "metric_time__month": "2026-02-01 00:00:00",
+              "paid_revenue_marketing": "120.00",
+              "paid_revenue_sales": "200.00"
+            }
+          ],
+          "paid_revenue_marketing_months": [
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_marketing": "270.00"
+            },
+            {
+              "metric_time__month": "2026-02-01 00:00:00",
+              "paid_revenue_marketing": "120.00"
+            }
+          ],
+          "paid_revenue_sales_months": [
+            {
+              "metric_time__month": "2026-01-01 00:00:00",
+              "paid_revenue_sales": "190.00"
+            },
+            {
+              "metric_time__month": "2026-02-01 00:00:00",
+              "paid_revenue_sales": "200.00"
+            }
+          ],
+          "total": [
+            {
+              "paid_revenue_marketing": "390.00",
+              "paid_revenue_sales": "390.00"
+            }
+          ]
+        },
+        "time_spines": 1
+      },
+      "export_issues": [],
+      "power_bi": {
+        "paid_revenue_marketing": "SUM('orders'[by_visit])",
+        "paid_revenue_sales": "SUM('orders'[by_order])"
+      },
+      "power_bi_relationships": [
+        {
+          "fromColumn": "session",
+          "fromTable": "orders",
+          "name": "orders__sessions__session",
+          "toColumn": "session",
+          "toTable": "sessions"
+        }
+      ],
+      "power_bi_runtime": "NOT_EXECUTED",
+      "power_bi_warnings": [
+        "[model] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[dataset 'sessions'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[dataset 'orders'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[metric 'paid_revenue_marketing'] no home table recorded; the measure is placed on 'sessions'",
+        "[metric 'paid_revenue_sales'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+        "[metric 'paid_revenue_sales'] no home table recorded; the measure is placed on 'sessions'",
+        "[DatabaseQuery] no workspaceId/itemId given; the Direct Lake source uses placeholder ids"
+      ],
+      "raw_reference": [
+        [
+          "2026-01",
+          "Direct",
+          "180.00",
+          "100.00"
+        ],
+        [
+          "2026-01",
+          "Indirect",
+          "90.00",
+          "90.00"
+        ],
+        [
+          "2026-02",
+          "Direct",
+          "120.00",
+          "200.00"
+        ]
+      ],
+      "source": {
+        "channels": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "180.00",
+            "paid_revenue_sales": "100.00",
+            "session__sales_channel": "Direct"
+          },
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "90.00",
+            "paid_revenue_sales": "90.00",
+            "session__sales_channel": "Indirect"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00",
+            "paid_revenue_sales": "200.00",
+            "session__sales_channel": "Direct"
+          }
+        ],
+        "months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "270.00",
+            "paid_revenue_sales": "190.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00",
+            "paid_revenue_sales": "200.00"
+          }
+        ],
+        "paid_revenue_marketing_months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "270.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00"
+          }
+        ],
+        "paid_revenue_sales_months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_sales": "190.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_sales": "200.00"
+          }
+        ],
+        "total": [
+          {
+            "paid_revenue_marketing": "390.00",
+            "paid_revenue_sales": "390.00"
+          }
+        ]
+      },
+      "via_power_bi": {
+        "issues": [
+          {
+            "element": "paid_revenue_marketing",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          },
+          {
+            "element": "paid_revenue_sales",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          }
+        ],
+        "metrics": [],
+        "queries": {
+          "initialization_error": "At least one time spine must be configured to use the semantic layer, but none were found."
+        },
+        "time_spines": 0
+      },
+      "via_power_bi_warnings": [
+        "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+      ],
+      "via_translated": {
+        "import_warnings": [
+          "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+        ],
+        "issues": [
+          {
+            "element": "paid_revenue_marketing",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          },
+          {
+            "element": "paid_revenue_sales",
+            "type": "UNSUPPORTED_METRIC_EXPRESSION"
+          }
+        ],
+        "metrics": [],
+        "queries": {
+          "initialization_error": "At least one time spine must be configured to use the semantic layer, but none were found."
+        },
+        "time_spines": 0
+      }
+    }
+  },
+  "selector": {
+    "dax_identical": true,
+    "fixed_format_kept": true,
+    "format_identical": true,
+    "metricflow": {
+      "issues": [
+        {
+          "element": "Eligible Sessions",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Converted Sessions",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Conversion Rate",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Paid Revenue",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Selected KPI",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        }
+      ],
+      "metrics": [],
+      "time_spines": 0
+    },
+    "power_bi_runtime": "NOT_EXECUTED",
+    "warnings_in": [
+      "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+    ],
+    "warnings_out": []
+  },
+  "translated": {
+    "dax_identical": true,
+    "fixed_format_kept": true,
+    "format_identical": true,
+    "metricflow": {
+      "issues": [
+        {
+          "element": "Eligible Sessions",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Converted Sessions",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Conversion Rate",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Paid Revenue",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Selected KPI",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        }
+      ],
+      "metrics": [],
+      "time_spines": 0
+    },
+    "power_bi_runtime": "NOT_EXECUTED",
+    "warnings_in": [
+      "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document",
+      "[table 'Sessions' measure 'Eligible Sessions'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (arithmetic or comparison on a boolean value is a later tier)",
+      "[table 'Sessions' measure 'Converted Sessions'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (arithmetic or comparison on a boolean value is a later tier)",
+      "[table 'Sessions' measure 'Conversion Rate'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (referenced measure [Converted Sessions] is not translated: arithmetic or comparison on a boolean value is a later tier)",
+      "[table 'Sessions' measure 'Paid Revenue'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (arithmetic or comparison on a boolean value is a later tier)",
+      "[table 'Sessions' measure 'Selected KPI'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (SWITCH matching a value is a later tier (its BLANK matching is not documented); SWITCH(TRUE, ...) is translated)"
+    ],
+    "warnings_out": []
+  },
+  "versions": {
+    "PyYAML": "6.0.3",
+    "dbt-core": "1.12.6",
+    "dbt-duckdb": "1.11.0",
+    "dbt-metricflow": "0.15.0",
+    "duckdb": "1.5.6",
+    "metricflow": "0.213.0",
+    "pydantic": "2.14.4",
+    "sqlglot": "30.23.0"
+  }
+}
