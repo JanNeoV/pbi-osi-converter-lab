@@ -84,3 +84,9 @@ python3 "$P/compare.py" --first "$TESTDIR/first" --second "$TESTDIR/second"
 Both revisions point at [the same core](https://github.com/apache/ossie/tree/42f87adcb25d1d45417c55c31ff4f464035860f3). The [recheck](recheck.json) excluded only the adapter revision from the result object. The remaining 40 files are compared byte for byte. Development revisions are pinned because behaviour may change. The [parent run](../README.md) contains the October comparison.
 
 To redraw the [six PNG and SVG diagrams](figures), install Playwright, Chromium and the Inter font in a separate environment and run `python3 labs/revenue_dates/portability/figures/render.py`. Set `CHROMIUM_BIN` to an existing Chromium executable if needed. The renderer checks text bounds and overlaps.
+
+### Shop diagrams
+
+Run `python3 labs/revenue_dates/portability/figures/shop.py` from the full repository with the same graphics dependencies. It renders [six PNG and SVG pairs](figures/shop). The script checks the order rows, the adapter outputs, the [reference relationships](../../semantic_interop/fixtures/native_roundtrip/BusinessRoundtrip.SemanticModel/definition/relationships.tmdl) and the [earlier Power BI Desktop comparison](../../semantic_interop/results/native-roundtrip-runtime-v1/comparison.json).
+
+The first diagram illustrates potential uses of a shared metric. Only the Power BI file route is tested here. In the calendar diagram the arrows show filter direction in the separate Desktop model. The dashed date relationship is inactive until the Sales measure enables it. Both measures can still use the sales channel. In the return paths, start with the dark box and follow the upper arrow first. The first two loops begin with the same prefiltered data. The third begins with existing DAX in a separate project.

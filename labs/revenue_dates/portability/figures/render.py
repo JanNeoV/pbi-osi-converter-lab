@@ -342,9 +342,10 @@ def selector(page):
     finish(page, "06-selector")
 
 
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_BIN"))
-    page = browser.new_page(device_scale_factor=5)
-    for diagram in (routes, keys, calendar, shape, returns, selector):
-        diagram(page)
-    browser.close()
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_BIN"))
+        page = browser.new_page(device_scale_factor=5)
+        for diagram in (routes, keys, calendar, shape, returns, selector):
+            diagram(page)
+        browser.close()
