@@ -1,0 +1,58 @@
+version: 2
+models:
+  - name: time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+semantic_models:
+  - name: sessions
+    model: ref('session_outcomes')
+    defaults:
+      agg_time_dimension: session_date
+    entities:
+      - {name: session, type: primary, expr: session_id}
+    dimensions:
+      - name: session_date
+        type: time
+        type_params: {time_granularity: day}
+      - {name: sales_channel, type: categorical}
+    measures:
+      - {name: visits, agg: count_distinct, expr: session_id}
+      - {name: converted, agg: sum, expr: did_convert}
+  - name: orders
+    model: ref('orders')
+    defaults:
+      agg_time_dimension: session_date
+    entities:
+      - {name: order, type: primary, expr: order_id}
+      - {name: session, type: foreign, expr: session_id}
+    dimensions:
+      - name: session_date
+        type: time
+        type_params: {time_granularity: day}
+      - name: order_date
+        type: time
+        type_params: {time_granularity: day}
+    measures:
+      - {name: revenue, agg: sum, expr: amount_eur}
+metrics:
+  - name: eligible_sessions
+    label: Eligible visits
+    type: simple
+    type_params: {measure: visits}
+  - name: converted_sessions
+    label: Eligible visits with a paid order
+    type: simple
+    type_params: {measure: converted}
+  - name: conversion_rate
+    label: Conversion rate by visit date
+    type: ratio
+    type_params:
+      numerator: converted_sessions
+      denominator: eligible_sessions
+  - name: paid_revenue_marketing
+    label: Paid revenue by visit date
+    type: simple
+    type_params: {measure: revenue}

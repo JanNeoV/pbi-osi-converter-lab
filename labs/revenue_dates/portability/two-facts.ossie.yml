@@ -1,0 +1,82 @@
+version: 0.3.0.dev0
+name: shop_two_facts
+datasets:
+  - name: time_spine
+    source: '"benchmark"."main"."time_spine"'
+    primary_key: [date_day]
+    fields:
+      - name: date_day
+        datatype: Date
+        expression: {sql: date_day}
+        dimension: {is_time: true}
+  - name: sessions
+    source: '"benchmark"."main"."sessions"'
+    primary_key: [session_id]
+    fields:
+      - name: session_id
+        datatype: Integer
+        expression: {sql: session_id}
+      - name: sales_channel
+        datatype: String
+        expression: {sql: sales_channel}
+        dimension: {is_time: false}
+  - name: by_visit
+    source: '"benchmark"."main"."by_visit"'
+    primary_key: [order_id]
+    fields:
+      - name: order_id
+        datatype: Integer
+        expression: {sql: order_id}
+      - name: session_id
+        datatype: Integer
+        expression: {sql: session_id}
+      - name: session_date
+        datatype: Date
+        expression: {sql: session_date}
+        dimension: {is_time: true}
+      - name: amount_eur
+        datatype: Decimal
+        expression: {sql: amount_eur}
+  - name: by_order
+    source: '"benchmark"."main"."by_order"'
+    primary_key: [order_id]
+    fields:
+      - name: order_id
+        datatype: Integer
+        expression: {sql: order_id}
+      - name: session_id
+        datatype: Integer
+        expression: {sql: session_id}
+      - name: order_date
+        datatype: Date
+        expression: {sql: order_date}
+        dimension: {is_time: true}
+      - name: amount_eur
+        datatype: Decimal
+        expression: {sql: amount_eur}
+relationships:
+  - name: visit_calendar
+    from: by_visit
+    to: time_spine
+    from_columns: [session_date]
+    to_columns: [date_day]
+  - name: order_calendar
+    from: by_order
+    to: time_spine
+    from_columns: [order_date]
+    to_columns: [date_day]
+  - name: visit_session
+    from: by_visit
+    to: sessions
+    from_columns: [session_id]
+    to_columns: [session_id]
+  - name: order_session
+    from: by_order
+    to: sessions
+    from_columns: [session_id]
+    to_columns: [session_id]
+metrics:
+  - name: paid_revenue_marketing
+    expression: {sql: SUM(by_visit.amount_eur)}
+  - name: paid_revenue_sales
+    expression: {sql: SUM(by_order.amount_eur)}

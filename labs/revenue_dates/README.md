@@ -11,6 +11,8 @@ A small regression test for the dbt and Microsoft adapters of Apache Ossie. The 
 
 [Project definition](project/models/metrics.yml) · [Independent SQL](reference.sql) · [Compiled joint query](captures/december/pair/source_sql/months.sql) · [October results](captures/october/results.json) · [December results](captures/december/results.json) · [Figures](figures)
 
+[Additional controls](portability) start from a hand-written Ossie model, compare two calendar paths, edit a generated DAX measure and test SWITCH against a pair of separately queried metrics.
+
 ## Quick check
 
 Run from the repository root with Python 3.10 or later. No additional packages or accounts are needed.

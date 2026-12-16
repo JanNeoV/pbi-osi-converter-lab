@@ -1,0 +1,5 @@
+{
+  "threshold": "SWITCH(TRUE(), SUM(Orders[amount_eur]) >= 200, 1, 0)",
+  "value_match": "SWITCH(SUM(Orders[amount_eur]), 190, 1, 0)",
+  "selection": "SELECTEDVALUE('KPI Selector'[KPI], \"Conversion Rate\")"
+}

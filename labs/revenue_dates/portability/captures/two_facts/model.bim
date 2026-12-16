@@ -1,0 +1,212 @@
+{
+  "compatibilityLevel": 1702,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "expression": [
+          "let",
+          "    Source = AzureStorage.DataLake(\"https://onelake.dfs.fabric.microsoft.com/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000000\")",
+          "in",
+          "    Source"
+        ],
+        "kind": "m",
+        "name": "DatabaseQuery"
+      }
+    ],
+    "relationships": [
+      {
+        "fromColumn": "session_date",
+        "fromTable": "by_visit",
+        "name": "visit_calendar",
+        "toColumn": "date_day",
+        "toTable": "time_spine"
+      },
+      {
+        "fromColumn": "order_date",
+        "fromTable": "by_order",
+        "name": "order_calendar",
+        "toColumn": "date_day",
+        "toTable": "time_spine"
+      },
+      {
+        "fromColumn": "session_id",
+        "fromTable": "by_visit",
+        "name": "visit_session",
+        "toColumn": "session_id",
+        "toTable": "sessions"
+      },
+      {
+        "fromColumn": "session_id",
+        "fromTable": "by_order",
+        "name": "order_session",
+        "toColumn": "session_id",
+        "toTable": "sessions"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "dataType": "dateTime",
+            "formatString": "yyyy-mm-dd",
+            "isKey": true,
+            "name": "date_day",
+            "sourceColumn": "date_day"
+          }
+        ],
+        "measures": [
+          {
+            "annotations": [
+              {
+                "name": "OssieExpressionDialect",
+                "value": "OSSIE_SQL_2026"
+              },
+              {
+                "name": "OssieExpression",
+                "value": "SUM(by_visit.amount_eur)"
+              }
+            ],
+            "expression": "SUM('by_visit'[amount_eur])",
+            "name": "paid_revenue_marketing"
+          },
+          {
+            "annotations": [
+              {
+                "name": "OssieExpressionDialect",
+                "value": "OSSIE_SQL_2026"
+              },
+              {
+                "name": "OssieExpression",
+                "value": "SUM(by_order.amount_eur)"
+              }
+            ],
+            "expression": "SUM('by_order'[amount_eur])",
+            "name": "paid_revenue_sales"
+          }
+        ],
+        "name": "time_spine",
+        "partitions": [
+          {
+            "mode": "directLake",
+            "name": "time_spine",
+            "source": {
+              "entityName": "time_spine",
+              "expressionSource": "DatabaseQuery",
+              "schemaName": "main",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "columns": [
+          {
+            "dataType": "int64",
+            "isKey": true,
+            "name": "session_id",
+            "sourceColumn": "session_id"
+          },
+          {
+            "dataType": "string",
+            "name": "sales_channel",
+            "sourceColumn": "sales_channel"
+          }
+        ],
+        "name": "sessions",
+        "partitions": [
+          {
+            "mode": "directLake",
+            "name": "sessions",
+            "source": {
+              "entityName": "sessions",
+              "expressionSource": "DatabaseQuery",
+              "schemaName": "main",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "columns": [
+          {
+            "dataType": "int64",
+            "isKey": true,
+            "name": "order_id",
+            "sourceColumn": "order_id"
+          },
+          {
+            "dataType": "int64",
+            "name": "session_id",
+            "sourceColumn": "session_id"
+          },
+          {
+            "dataType": "dateTime",
+            "formatString": "yyyy-mm-dd",
+            "name": "session_date",
+            "sourceColumn": "session_date"
+          },
+          {
+            "dataType": "decimal",
+            "name": "amount_eur",
+            "sourceColumn": "amount_eur"
+          }
+        ],
+        "name": "by_visit",
+        "partitions": [
+          {
+            "mode": "directLake",
+            "name": "by_visit",
+            "source": {
+              "entityName": "by_visit",
+              "expressionSource": "DatabaseQuery",
+              "schemaName": "main",
+              "type": "entity"
+            }
+          }
+        ]
+      },
+      {
+        "columns": [
+          {
+            "dataType": "int64",
+            "isKey": true,
+            "name": "order_id",
+            "sourceColumn": "order_id"
+          },
+          {
+            "dataType": "int64",
+            "name": "session_id",
+            "sourceColumn": "session_id"
+          },
+          {
+            "dataType": "dateTime",
+            "formatString": "yyyy-mm-dd",
+            "name": "order_date",
+            "sourceColumn": "order_date"
+          },
+          {
+            "dataType": "decimal",
+            "name": "amount_eur",
+            "sourceColumn": "amount_eur"
+          }
+        ],
+        "name": "by_order",
+        "partitions": [
+          {
+            "mode": "directLake",
+            "name": "by_order",
+            "source": {
+              "entityName": "by_order",
+              "expressionSource": "DatabaseQuery",
+              "schemaName": "main",
+              "type": "entity"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "name": "shop_two_facts"
+}

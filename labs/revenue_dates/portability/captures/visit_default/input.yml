@@ -1,0 +1,83 @@
+version: 0.3.0.dev0
+name: shop
+datasets:
+- name: sessions
+  source: '"benchmark"."main"."sessions"'
+  primary_key:
+  - session
+  fields:
+  - name: session
+    expression:
+      sql: session_id
+  - name: session_date
+    expression:
+      sql: session_date
+    dimension:
+      is_time: true
+  - name: sales_channel
+    expression:
+      sql: sales_channel
+    dimension:
+      is_time: false
+  nonportable_extensions:
+  - vendor_name: DBT
+    data:
+      defaults:
+        agg_time_dimension: session_date
+- name: orders
+  source: '"benchmark"."main"."orders"'
+  primary_key:
+  - order
+  fields:
+  - name: order
+    expression:
+      sql: order_id
+  - name: session
+    expression:
+      sql: session_id
+  - name: session_date
+    expression:
+      sql: session_date
+    dimension:
+      is_time: true
+  - name: order_date
+    expression:
+      sql: order_date
+    dimension:
+      is_time: true
+  - name: amount_eur
+    expression:
+      sql: amount_eur
+  nonportable_extensions:
+  - vendor_name: DBT
+    data:
+      defaults:
+        agg_time_dimension: session_date
+relationships:
+- name: orders_to_sessions
+  from: orders
+  to: sessions
+  from_columns:
+  - session
+  to_columns:
+  - session
+metrics:
+- name: paid_revenue_marketing
+  expression:
+    sql: SUM(orders.amount_eur)
+- name: paid_revenue_sales
+  expression:
+    sql: SUM(orders.amount_eur)
+nonportable_extensions:
+- vendor_name: DBT
+  data:
+    time_spines:
+    - node_relation:
+        alias: time_spine
+        schema_name: main
+        database: benchmark
+        relation_name: '"benchmark"."main"."time_spine"'
+      primary_column:
+        name: date_day
+        time_granularity: day
+      custom_granularities: []
