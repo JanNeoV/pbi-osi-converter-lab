@@ -1,0 +1,51 @@
+version: 2
+models:
+  - name: time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+
+semantic_models:
+  - name: orders
+    model: ref('orders')
+    defaults:
+      agg_time_dimension: session_date
+    entities:
+      - name: order
+        type: primary
+        expr: order_id
+    dimensions:
+      - name: session_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: order_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: session_id
+        type: categorical
+      - name: sales_channel
+        type: categorical
+    measures:
+      - name: by_visit
+        agg: sum
+        expr: amount_eur
+        agg_time_dimension: session_date
+      - name: by_order
+        agg: sum
+        expr: amount_eur
+        agg_time_dimension: order_date
+metrics:
+  - name: paid_revenue_marketing
+    label: Paid Revenue by Visit Date
+    type: simple
+    type_params:
+      measure: by_visit
+  - name: paid_revenue_sales
+    label: Paid Revenue by Order Date
+    type: simple
+    type_params:
+      measure: by_order

@@ -1,0 +1,432 @@
+{
+  "adapter_revision": "4a09b32d8176eefc0c19fdb59201ffcf9f204bf6",
+  "changed": {
+    "dbt_issues": [],
+    "exported_dax": {
+      "paid_revenue_marketing": "SUM('orders'[by_visit])",
+      "paid_revenue_sales": "SUM('orders'[by_order])"
+    },
+    "exported_relationships": [],
+    "microsoft_warnings": [
+      "[model] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+      "[dataset 'orders'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+      "[metric 'paid_revenue_marketing'] no home table recorded; the measure is placed on 'orders'",
+      "[metric 'paid_revenue_sales'] no home table recorded; the measure is placed on 'orders'",
+      "[DatabaseQuery] no workspaceId/itemId given; the Direct Lake source uses placeholder ids"
+    ],
+    "source": {
+      "channels": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "order__sales_channel": "Direct",
+          "paid_revenue_marketing": "180.00",
+          "paid_revenue_sales": "180.00"
+        },
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "order__sales_channel": "Indirect",
+          "paid_revenue_marketing": "90.00",
+          "paid_revenue_sales": "90.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "order__sales_channel": "Direct",
+          "paid_revenue_marketing": "120.00",
+          "paid_revenue_sales": "120.00"
+        }
+      ],
+      "months": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_marketing": "270.00",
+          "paid_revenue_sales": "270.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_marketing": "120.00",
+          "paid_revenue_sales": "120.00"
+        }
+      ],
+      "paid_revenue_marketing": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_marketing": "270.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_marketing": "120.00"
+        }
+      ],
+      "paid_revenue_sales": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_sales": "270.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_sales": "120.00"
+        }
+      ],
+      "total": [
+        {
+          "paid_revenue_marketing": "390.00",
+          "paid_revenue_sales": "390.00"
+        }
+      ]
+    }
+  },
+  "core_revision": "42f87adcb25d1d45417c55c31ff4f464035860f3",
+  "export.bim_identical": true,
+  "from-dbt.yml_identical": false,
+  "original": {
+    "dbt_issues": [],
+    "direct": {
+      "issues": [],
+      "metrics": [
+        "paid_revenue_marketing",
+        "paid_revenue_sales"
+      ],
+      "queries": {
+        "channels": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "order__sales_channel": "Direct",
+            "paid_revenue_marketing": "180.00",
+            "paid_revenue_sales": "100.00"
+          },
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "order__sales_channel": "Indirect",
+            "paid_revenue_marketing": "90.00",
+            "paid_revenue_sales": "90.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "order__sales_channel": "Direct",
+            "paid_revenue_marketing": "120.00",
+            "paid_revenue_sales": "200.00"
+          }
+        ],
+        "months": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "270.00",
+            "paid_revenue_sales": "190.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00",
+            "paid_revenue_sales": "200.00"
+          }
+        ],
+        "paid_revenue_marketing": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_marketing": "270.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_marketing": "120.00"
+          }
+        ],
+        "paid_revenue_sales": [
+          {
+            "metric_time__month": "2026-01-01 00:00:00",
+            "paid_revenue_sales": "190.00"
+          },
+          {
+            "metric_time__month": "2026-02-01 00:00:00",
+            "paid_revenue_sales": "200.00"
+          }
+        ],
+        "total": [
+          {
+            "paid_revenue_marketing": "390.00",
+            "paid_revenue_sales": "390.00"
+          }
+        ]
+      },
+      "time_spines": 1
+    },
+    "exported_dax": {
+      "paid_revenue_marketing": "SUM('orders'[by_visit])",
+      "paid_revenue_sales": "SUM('orders'[by_order])"
+    },
+    "exported_relationships": [],
+    "manual_reference": {
+      "date_and_channel_checks": [
+        {
+          "channel": "All",
+          "ids": [
+            1,
+            2,
+            4
+          ],
+          "metric": "marketing",
+          "period": "2026-01",
+          "revenue": "270.00"
+        },
+        {
+          "channel": "Direct",
+          "ids": [
+            1,
+            2
+          ],
+          "metric": "marketing",
+          "period": "2026-01",
+          "revenue": "180.00"
+        },
+        {
+          "channel": "Indirect",
+          "ids": [
+            4
+          ],
+          "metric": "marketing",
+          "period": "2026-01",
+          "revenue": "90.00"
+        },
+        {
+          "channel": "All",
+          "ids": [
+            3
+          ],
+          "metric": "marketing",
+          "period": "2026-02",
+          "revenue": "120.00"
+        },
+        {
+          "channel": "Direct",
+          "ids": [
+            3
+          ],
+          "metric": "marketing",
+          "period": "2026-02",
+          "revenue": "120.00"
+        },
+        {
+          "channel": "All",
+          "ids": [
+            1,
+            4
+          ],
+          "metric": "sales",
+          "period": "2026-01",
+          "revenue": "190.00"
+        },
+        {
+          "channel": "Direct",
+          "ids": [
+            1
+          ],
+          "metric": "sales",
+          "period": "2026-01",
+          "revenue": "100.00"
+        },
+        {
+          "channel": "Indirect",
+          "ids": [
+            4
+          ],
+          "metric": "sales",
+          "period": "2026-01",
+          "revenue": "90.00"
+        },
+        {
+          "channel": "All",
+          "ids": [
+            2,
+            3
+          ],
+          "metric": "sales",
+          "period": "2026-02",
+          "revenue": "200.00"
+        },
+        {
+          "channel": "Direct",
+          "ids": [
+            2,
+            3
+          ],
+          "metric": "sales",
+          "period": "2026-02",
+          "revenue": "200.00"
+        }
+      ],
+      "orders": [
+        {
+          "amount_eur": "100.00",
+          "order_date": "2026-01-05",
+          "order_id": 1,
+          "sales_channel": "Direct",
+          "session_date": "2026-01-05",
+          "session_id": 1
+        },
+        {
+          "amount_eur": "80.00",
+          "order_date": "2026-02-01",
+          "order_id": 2,
+          "sales_channel": "Direct",
+          "session_date": "2026-01-06",
+          "session_id": 2
+        },
+        {
+          "amount_eur": "120.00",
+          "order_date": "2026-02-02",
+          "order_id": 3,
+          "sales_channel": "Direct",
+          "session_date": "2026-02-01",
+          "session_id": 4
+        },
+        {
+          "amount_eur": "90.00",
+          "order_date": "2026-01-07",
+          "order_id": 4,
+          "sales_channel": "Indirect",
+          "session_date": "2026-01-07",
+          "session_id": 7
+        }
+      ],
+      "portable_relationship_count": 2,
+      "restored_dax": {
+        "paid_revenue_marketing": "SUM('Orders'[amount_eur])",
+        "paid_revenue_sales": [
+          "CALCULATE(",
+          "    SUM('Orders'[amount_eur]),",
+          "    USERELATIONSHIP(",
+          "        'Orders'[order_date],",
+          "        'Date'[date_day]",
+          "    )",
+          ")"
+        ]
+      },
+      "restored_relationships": [
+        {
+          "crossFilteringBehavior": "oneDirection",
+          "fromCardinality": "many",
+          "fromColumn": "session_date",
+          "fromTable": "Orders",
+          "isActive": true,
+          "name": "orders_session_date",
+          "toCardinality": "one",
+          "toColumn": "date_day",
+          "toTable": "Date"
+        },
+        {
+          "crossFilteringBehavior": "oneDirection",
+          "fromCardinality": "many",
+          "fromColumn": "sales_channel",
+          "fromTable": "Orders",
+          "isActive": true,
+          "name": "orders_sales_channel",
+          "toCardinality": "one",
+          "toColumn": "sales_channel",
+          "toTable": "Sales Channel"
+        },
+        {
+          "crossFilteringBehavior": "oneDirection",
+          "fromCardinality": "many",
+          "fromColumn": "order_date",
+          "fromTable": "Orders",
+          "isActive": false,
+          "name": "orders_order_date",
+          "toCardinality": "one",
+          "toColumn": "date_day",
+          "toTable": "Date"
+        }
+      ],
+      "warnings_to_ossie": [
+        "[relationship 'orders_order_date'] inactive relationships have no Apache Ossie counterpart; skipped"
+      ],
+      "warnings_to_power_bi": []
+    },
+    "microsoft_warnings": [
+      "[model] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+      "[dataset 'orders'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+      "[metric 'paid_revenue_marketing'] no home table recorded; the measure is placed on 'orders'",
+      "[metric 'paid_revenue_sales'] foreign nonportable_extensions for vendor 'DBT' have no Power BI equivalent and are dropped",
+      "[metric 'paid_revenue_sales'] no home table recorded; the measure is placed on 'orders'",
+      "[DatabaseQuery] no workspaceId/itemId given; the Direct Lake source uses placeholder ids"
+    ],
+    "source": {
+      "channels": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "order__sales_channel": "Direct",
+          "paid_revenue_marketing": "180.00",
+          "paid_revenue_sales": "100.00"
+        },
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "order__sales_channel": "Indirect",
+          "paid_revenue_marketing": "90.00",
+          "paid_revenue_sales": "90.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "order__sales_channel": "Direct",
+          "paid_revenue_marketing": "120.00",
+          "paid_revenue_sales": "200.00"
+        }
+      ],
+      "months": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_marketing": "270.00",
+          "paid_revenue_sales": "190.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_marketing": "120.00",
+          "paid_revenue_sales": "200.00"
+        }
+      ],
+      "paid_revenue_marketing": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_marketing": "270.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_marketing": "120.00"
+        }
+      ],
+      "paid_revenue_sales": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_sales": "190.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_sales": "200.00"
+        }
+      ],
+      "total": [
+        {
+          "paid_revenue_marketing": "390.00",
+          "paid_revenue_sales": "390.00"
+        }
+      ]
+    },
+    "via_power_bi": {
+      "issues": [
+        {
+          "element": "paid_revenue_marketing",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "paid_revenue_sales",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        }
+      ],
+      "metrics": [],
+      "queries": {
+        "initialization_error": "At least one time spine must be configured to use the semantic layer, but none were found."
+      },
+      "time_spines": 0
+    },
+    "via_warnings": [
+      "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+    ]
+  },
+  "power_bi_runtime": "NOT_EXECUTED"
+}

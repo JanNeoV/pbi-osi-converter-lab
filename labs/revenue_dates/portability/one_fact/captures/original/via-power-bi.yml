@@ -1,0 +1,102 @@
+version: 0.3.0.dev0
+name: one_fact
+datasets:
+- name: orders
+  source: main.orders
+  primary_key:
+  - order
+  fields:
+  - name: order
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: order_id
+  - name: session_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: session_date
+  - name: order_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: order_date
+  - name: session_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: session_id
+  - name: sales_channel
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: sales_channel
+  - name: by_visit
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+  - name: by_order
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      partitions:
+      - name: orders
+        mode: directLake
+        source:
+          type: entity
+          entityName: orders
+          schemaName: main
+          expressionSource: DatabaseQuery
+metrics:
+- name: paid_revenue_marketing
+  expression:
+    nonportable_dialects:
+    - dialect: DAX
+      expression: SUM('orders'[by_visit])
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      annotations:
+      - name: OssieExpressionDialect
+        value: OSSIE_SQL_2026
+      - name: OssieExpression
+        value: SUM(orders.by_visit)
+      table: orders
+- name: paid_revenue_sales
+  expression:
+    nonportable_dialects:
+    - dialect: DAX
+      expression: SUM('orders'[by_order])
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      annotations:
+      - name: OssieExpressionDialect
+        value: OSSIE_SQL_2026
+      - name: OssieExpression
+        value: SUM(orders.by_order)
+      table: orders
+nonportable_extensions:
+- vendor_name: POWER_BI
+  data:
+    _v: 2
+    expressions:
+    - name: DatabaseQuery
+      kind: m
+      expression:
+      - let
+      - '    Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000000")'
+      - in
+      - '    Source'
+    culture: en-US
+    defaultPowerBIDataSourceVersion: powerBI_V3
+    document:
+      compatibilityLevel: 1702

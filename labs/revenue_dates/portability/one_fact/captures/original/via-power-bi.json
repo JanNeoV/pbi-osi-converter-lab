@@ -1,0 +1,65 @@
+{
+  "semantic_models": [
+    {
+      "name": "orders",
+      "node_relation": {
+        "alias": "orders",
+        "schema_name": "main",
+        "relation_name": "main.orders"
+      },
+      "entities": [
+        {
+          "name": "order",
+          "type": "primary",
+          "expr": "order_id"
+        }
+      ],
+      "measures": [],
+      "dimensions": [
+        {
+          "name": "session_date",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "order_date",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "session_id",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "sales_channel",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "by_visit",
+          "type": "categorical",
+          "is_partition": false,
+          "expr": "amount_eur"
+        },
+        {
+          "name": "by_order",
+          "type": "categorical",
+          "is_partition": false,
+          "expr": "amount_eur"
+        }
+      ]
+    }
+  ],
+  "metrics": [],
+  "project_configuration": {
+    "time_spine_table_configurations": [],
+    "dsi_package_version": {
+      "major_version": "0",
+      "minor_version": "213",
+      "patch_version": "0"
+    },
+    "time_spines": []
+  },
+  "saved_queries": []
+}

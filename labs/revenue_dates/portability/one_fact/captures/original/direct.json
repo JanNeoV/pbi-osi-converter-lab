@@ -1,0 +1,121 @@
+{
+  "semantic_models": [
+    {
+      "name": "orders",
+      "defaults": {
+        "agg_time_dimension": "session_date"
+      },
+      "node_relation": {
+        "alias": "\"orders\"",
+        "schema_name": "\"main\"",
+        "database": "\"benchmark\"",
+        "relation_name": "\"benchmark\".\"main\".\"orders\""
+      },
+      "entities": [
+        {
+          "name": "order",
+          "type": "primary",
+          "expr": "order_id"
+        }
+      ],
+      "measures": [],
+      "dimensions": [
+        {
+          "name": "session_date",
+          "type": "time",
+          "is_partition": false,
+          "type_params": {
+            "time_granularity": "day"
+          }
+        },
+        {
+          "name": "order_date",
+          "type": "time",
+          "is_partition": false,
+          "type_params": {
+            "time_granularity": "day"
+          }
+        },
+        {
+          "name": "session_id",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "sales_channel",
+          "type": "categorical",
+          "is_partition": false
+        },
+        {
+          "name": "by_visit",
+          "type": "categorical",
+          "is_partition": false,
+          "expr": "amount_eur"
+        },
+        {
+          "name": "by_order",
+          "type": "categorical",
+          "is_partition": false,
+          "expr": "amount_eur"
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "name": "paid_revenue_marketing",
+      "description": "",
+      "type": "simple",
+      "type_params": {
+        "expr": "amount_eur",
+        "input_measures": [],
+        "metric_aggregation_params": {
+          "semantic_model": "orders",
+          "agg": "sum"
+        },
+        "join_to_timespine": false,
+        "is_private": false
+      }
+    },
+    {
+      "name": "paid_revenue_sales",
+      "description": "",
+      "type": "simple",
+      "type_params": {
+        "expr": "amount_eur",
+        "input_measures": [],
+        "metric_aggregation_params": {
+          "semantic_model": "orders",
+          "agg": "sum",
+          "agg_time_dimension": "order_date"
+        },
+        "join_to_timespine": false,
+        "is_private": false
+      }
+    }
+  ],
+  "project_configuration": {
+    "time_spine_table_configurations": [],
+    "dsi_package_version": {
+      "major_version": "0",
+      "minor_version": "213",
+      "patch_version": "0"
+    },
+    "time_spines": [
+      {
+        "node_relation": {
+          "alias": "time_spine",
+          "schema_name": "main",
+          "database": "benchmark",
+          "relation_name": "\"benchmark\".\"main\".\"time_spine\""
+        },
+        "primary_column": {
+          "name": "date_day",
+          "time_granularity": "day"
+        },
+        "custom_granularities": []
+      }
+    ]
+  },
+  "saved_queries": []
+}

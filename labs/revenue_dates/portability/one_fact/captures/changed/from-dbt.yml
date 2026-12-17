@@ -1,0 +1,64 @@
+version: 0.3.0.dev0
+name: one_fact
+datasets:
+- name: orders
+  source: '"benchmark"."main"."orders"'
+  primary_key:
+  - order
+  fields:
+  - name: order
+    expression:
+      sql: order_id
+  - name: session_date
+    expression:
+      sql: session_date
+    dimension:
+      is_time: true
+  - name: order_date
+    expression:
+      sql: order_date
+    dimension:
+      is_time: true
+  - name: session_id
+    expression:
+      sql: session_id
+    dimension:
+      is_time: false
+  - name: sales_channel
+    expression:
+      sql: sales_channel
+    dimension:
+      is_time: false
+  - name: by_visit
+    expression:
+      sql: amount_eur
+  - name: by_order
+    expression:
+      sql: amount_eur
+  nonportable_extensions:
+  - vendor_name: DBT
+    data:
+      defaults:
+        agg_time_dimension: session_date
+metrics:
+- name: paid_revenue_marketing
+  expression:
+    sql: SUM(orders.by_visit)
+  description: ''
+- name: paid_revenue_sales
+  expression:
+    sql: SUM(orders.by_order)
+  description: ''
+nonportable_extensions:
+- vendor_name: DBT
+  data:
+    time_spines:
+    - node_relation:
+        alias: time_spine
+        schema_name: main
+        database: benchmark
+        relation_name: '"benchmark"."main"."time_spine"'
+      primary_column:
+        name: date_day
+        time_granularity: day
+      custom_granularities: []

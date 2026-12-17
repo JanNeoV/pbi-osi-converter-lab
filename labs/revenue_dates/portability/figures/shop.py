@@ -1,4 +1,4 @@
-"""Generate the six shop diagrams from the lab captures and the Desktop control."""
+"""Generate the six shop diagrams from the lab captures and the single-fact model."""
 
 import csv
 import json
@@ -36,33 +36,58 @@ from render import (
 g.OUT = Path(__file__).resolve().parent / "shop"
 g.OUT.mkdir(exist_ok=True)
 old = json.loads((LAB / "captures/october/results.json").read_bytes())
-original, changed = DEC["runs"]["upstream"], DEC["runs"]["same_date"]
-baseline = DEC["runs"]["pair"]
-desktop = LAB.parent / "semantic_interop"
-schema = desktop / "fixtures/native_roundtrip/BusinessRoundtrip.SemanticModel/definition"
-execution = desktop / "results/native-roundtrip-runtime-v1/comparison.json"
-native = json.loads(execution.read_bytes())
-assert native["passed"] and native["business_values_per_model"] == 20
-assert native["execution"] == "ACTUAL_POWER_BI_DAX"
-assert native["checks"]["live_measure_definitions_identical"]
+star_dir = LAB / "portability/one_fact/captures"
+star = json.loads((star_dir / "results.json").read_bytes())
+original, changed = star["original"], star["changed"]
+manual = original["manual_reference"]
+assert star["power_bi_runtime"] == "NOT_EXECUTED"
 assert len(original["direct"]["queries"]) == 5
+assert original["direct"]["queries"] == original["source"]
 assert original["direct"]["time_spines"] == 1
 assert original["via_power_bi"]["time_spines"] == 0
-assert baseline["direct"]["time_spines"] == 1 and not baseline["direct"]["metrics"]
+assert not original["via_power_bi"]["metrics"]
 for run in (old, DEC):
     assert list(run["runs"]["pair"]["power_bi"].values()) == ["BLANK()"] * 2
-assert DEC["model.bim_same_after_date_change"]
-assert not DEC["from-dbt.yml_same_after_date_change"]
-docs = LAB / "captures/december"
-for name, equal in (("from-dbt.yml", False), ("model.bim", True)):
-    one = (docs / "upstream" / name).read_bytes()
-    two = (docs / "same_date" / name).read_bytes()
+assert star["export.bim_identical"] and not star["from-dbt.yml_identical"]
+for name, equal in (("from-dbt.yml", False), ("export.bim", True)):
+    one = (star_dir / "original" / name).read_bytes()
+    two = (star_dir / "changed" / name).read_bytes()
     assert (one == two) == equal
-for run in (baseline, original):
-    assert len(run["power_bi_relationships"]) == 1
-    join = run["power_bi_relationships"][0]
-    assert (join["fromTable"], join["toTable"]) == ("orders", "sessions")
-    assert run["power_bi_runtime"] == "NOT_EXECUTED"
+
+reference = json.loads((star_dir / "original/reference.bim").read_bytes())["model"]
+returned = json.loads((star_dir / "original/returned.bim").read_bytes())["model"]
+
+
+def dax(model):
+    result = {}
+    for table in model["tables"]:
+        for m in table.get("measures", []):
+            e = m["expression"]
+            result[m["name"]] = "\n".join(e) if isinstance(e, list) else e
+    return result
+
+
+assert len(dax(reference)) == 2 and dax(reference) == dax(returned)
+assert "USERELATIONSHIP" in dax(returned)["paid_revenue_sales"]
+assert manual["portable_relationship_count"] == 2
+
+
+def links(model):
+    return {
+        r["fromColumn"]: (r["toTable"], r["toColumn"], r["isActive"])
+        for r in model["relationships"]
+    }
+
+
+assert (
+    links(reference)
+    == links(returned)
+    == {
+        "order_date": ("Date", "date_day", False),
+        "session_date": ("Date", "date_day", True),
+        "sales_channel": ("Sales Channel", "sales_channel", True),
+    }
+)
 
 
 def data(name):
@@ -75,7 +100,9 @@ orders = [{**r, **sessions[r["session_id"]]} for r in data("orders.csv")]
 assert len(orders) == 6 and all(o["is_eligible"] == "true" for o in orders)
 paid = [o for o in orders if o["order_status"] == "paid"]
 assert sum(int(o["amount_eur"]) for o in paid) == 390
-assert [o["order_id"] for o in paid if o["order_date"][:7] != o["session_date"][:7]] == ["2"]
+assert [
+    o["order_id"] for o in paid if o["order_date"][:7] != o["session_date"][:7]
+] == ["2"]
 
 
 def month_label(value):
@@ -85,21 +112,12 @@ def month_label(value):
 
 
 def overview(page):
-    begin(266, "Where I’d define paid revenue")
-    rect(17, 61, 350, 58, ink)
-    center(192, 84, "dbt project", 17.5, white)
-    center(192, 105, "One rule for which orders count", 14.5, white, False)
-    path("M192 119V133 M71 133H313", green)
-    for x, name, use in (
-        (71, "Power BI", "Reports"),
-        (192, "Data science", "Forecasts"),
-        (313, "AI agents", "Answers"),
-    ):
-        down(x, 133, 16, green)
-        rect(x - 54, 154, 108, 60, mint if x == 71 else white)
-        center(x, 177, name, 14.2, green if x == 71 else ink, True, 103)
-        center(x, 198, use, 13.9, muted, False)
-    center(192, 244, "I tested the export to Power BI.", 14.7, green)
+    begin(206, "Where I define a KPI")
+    chip(17, 61, 350, 45, "dbt project", ink, white, 17)
+    path("M192 106V124 M71 124H313", green)
+    for x, name in ((71, "Power BI"), (192, "Data Science"), (313, "AI")):
+        down(x, 124, 19, green)
+        chip(x - 55, 148, 110, 40, name, mint, green, 14.8)
     finish(page, "01-shared-metrics")
 
 
@@ -131,7 +149,13 @@ def rows(page):
 def conversion(page):
     begin(343, "From dbt to a Power BI file")
     for y, title, detail, color, back in (
-        (60, "MetricFlow manifest", "Two filtered metrics in a dbt project", white, ink),
+        (
+            60,
+            "MetricFlow manifest",
+            "Two filtered metrics in a dbt project",
+            white,
+            ink,
+        ),
         (156, "Ossie file", "Two conditional sums written in SQL", ink, mint),
         (252, "Power BI model", "Both DAX formulae return BLANK()", ochre, sand),
     ):
@@ -145,52 +169,67 @@ def conversion(page):
 
 
 def model(page):
-    relations = (schema / "relationships.tmdl").read_text()
-    for name, fact, dim, on in (
-        ("sessions_channel", "Sessions.sales_channel", "'Sales Channel'.sales_channel", "true"),
-        ("orders_session", "Orders.session_id", "Sessions.session_id", "true"),
-        ("date_sessions", "Sessions.session_date", "'Date'.date", "true"),
-        ("date_orders", "Orders.order_date", "'Date'.date", "false"),
+    begin(502, "One calendar, two dates")
+    sample = next(o for o in manual["orders"] if o["order_id"] == 2)
+    assert sample["session_id"] == 2 and float(sample["amount_eur"]) == g.shift
+    assert {t["name"] for t in reference["tables"]} == {
+        "Orders",
+        "Date",
+        "Sales Channel",
+    }
+    assert all(
+        r["fromTable"] == "Orders"
+        and r["fromCardinality"] == "many"
+        and r["toCardinality"] == "one"
+        for r in reference["relationships"]
+    )
+    rect(17, 62, 227, 54, ink)
+    center(130.5, 85, "Date", 16.8, white)
+    center(130.5, 104, "date_day", 13.8, white, False)
+    rect(252, 62, 115, 54, ink)
+    center(309.5, 85, "Sales Channel", 14.2, white)
+    center(309.5, 104, "sales_channel", 13.5, white, False)
+    rect(17, 191, 350, 147, white)
+    for x, name, c, use, tone in (
+        (73, "session_date", green, "Active", mint),
+        (188, "order_date", ochre, "Inactive", sand),
+        (309, "sales_channel", muted, "Active", grey),
     ):
-        part = relations.split("relationship " + name)[1].split("relationship ")[0]
-        for field in (
-            "fromColumn: " + fact,
-            "toColumn: " + dim,
-            "isActive: " + on,
-            "fromCardinality: many",
-            "toCardinality: one",
-        ):
-            assert field in part, field
-    begin(477, "How January filters an order")
-    txt(17, 68, "Separate Power BI model · filter direction", 14.1, muted)
-    for x, title, subtitle in ((17, "Date", "date"), (199, "Sales Channel", "sales_channel")):
-        rect(x, 84, 168, 56, ink)
-        center(x + 84, 107, title, 15.6, white)
-        center(x + 84, 127, subtitle, 13.3, white, False)
-    rect(120, 185, 247, 66, white)
-    center(243, 207, "Sessions · one row per visit", 14.9, ink)
-    center(243, 230, "session_date   /   sales_channel", 13.6, muted, False)
-    rect(17, 300, 350, 62, white)
-    center(192, 321, "Orders · one row per order", 15.6, ink)
-    center(192, 344, "order_date   ·   amount_eur   ·   session_id", 14, muted, False)
-    down(152, 141, 41, green)
-    down(310, 141, 41, muted)
-    down(270, 252, 45, muted)
-    path("M56 141V297", ochre, "5 4")
-    path("M51 291L56 297L61 291", ochre)
-    for x, y, c in ((152, 141, green), (310, 141, muted), (270, 252, muted), (56, 141, ochre)):
-        right(x - 7, y + 14, "1", 13.8, c)
-        right(x - 7, 296 if x in (56, 270) else 184, "*", 17.5, c)
-    right(250, 280, "session_id", 14.2, muted)
-    txt(68, 274, "order_date", 13.5, ochre, True)
-    path("M17 379H367", rule)
-    path("M18 399H42", green)
-    txt(52, 404, "Marketing   ·   by visit date", 14.1, green, True)
-    right(364, 404, money(g.marketing[0]), 16.4, green)
-    path("M18 426H42", ochre, "5 4")
-    txt(52, 431, "Sales   ·   by order date", 14.1, ochre, True)
-    right(364, 431, money(g.sales[0]), 16.4, ochre)
-    txt(17, 459, "1 to * means one to many.", 13.8, muted)
+        for y, h in ((117, 20), (160, 27)):
+            path(f"M{x} {y}v{h}", c, "4 3" if use == "Inactive" else "")
+        path(f"M{x - 4} 182l4 5 4 -5", c)
+        right(x - 7, 131, "1", 13.6, c)
+        right(x - 7, 188, "*", 17.3, c)
+        center(x, 153, use, 13.7, c)
+        rect(x - 52.5, 197, 105, 50, tone, 4)
+        center(x, 215, name, 13.7, c, False, 103)
+        value = sample[name] if name == "sales_channel" else month_label(sample[name])
+        center(x, 236, value, 15.1, c)
+    for x, label in ((73, "order_id"), (188, "session_id"), (309, "amount_eur")):
+        center(x, 269, label, 13.7, muted, False)
+        value = (
+            money(int(float(sample[label]))) if label == "amount_eur" else sample[label]
+        )
+        center(x, 289, value, 15.1, ink)
+    path("M28 302H356", rule)
+    center(192, 324, "Orders   ·   one row per paid order", 15.3, ink)
+    txt(17, 370, "January 2026", 16, ink, True)
+    right(367, 370, "All channels", 14.1, muted, False)
+    path("M17 381H367", rule)
+    for i, (name, c) in enumerate((("Marketing", green), ("Sales", ochre))):
+        q = next(
+            q
+            for q in manual["date_and_channel_checks"]
+            if q["period"] == "2026-01"
+            and q["metric"] == name.lower()
+            and q["channel"] == "All"
+        )
+        y = 408 + 35 * i
+        txt(17, y, name, 15.2, c, True)
+        txt(133, y, "Orders " + ", ".join(map(str, q["ids"])), 14.7, ink)
+        right(367, y, money(int(float(q["revenue"]))), 16.7, c)
+    path("M17 457H367", rule)
+    center(192, 483, "Sales uses the dashed link to order_date.", 14.1, muted, False)
     finish(page, "04-calendar-paths")
 
 
@@ -200,7 +239,9 @@ def shift(page):
     txt(40, 73, "Order 2", 14.2, ink)
     rect(135, 61, 14, 14, green, 2)
     txt(158, 73, "Other paid orders", 14.2, ink)
-    for i, (name, run) in enumerate((("Order date", original), ("Visit date", changed))):
+    for i, (name, run) in enumerate(
+        (("Order date", original), ("Visit date", changed))
+    ):
         y = 110 + i * 113
         months = run["source"]["months"]
         values = [int(float(r["paid_revenue_sales"])) for r in months]
@@ -228,8 +269,10 @@ def shift(page):
 
 def loop(page):
     begin(527, "What came back?")
-    txt(17, 69, "December · prefiltered orders", 14.5, muted, True)
-    for idx, (y, start) in enumerate(((101, "MetricFlow"), (248, "MetricFlow"), (421, "Power BI"))):
+    txt(17, 69, "December · one row per paid order", 14.5, muted, True)
+    for idx, (y, start) in enumerate(
+        ((101, "MetricFlow"), (248, "MetricFlow"), (421, "Power BI"))
+    ):
         through = idx == 1
         left = 17 if through else 42
         right_x = 275 if through else 243
@@ -254,13 +297,17 @@ def loop(page):
             path(f"M{q - 6} {y + 5}L{q} {y + 8}l1 -7")
             path(f"M{p + 7} {y + 33}L{p} {y + 30}l-1 7")
         else:
-            path(f"M{p} {y + 10}C{p + 21} {y - 23} {q - 21} {y - 23} {q} {y + 10}m-7 -2 7 2 1 -7")
-            path(f"M{q} {y + 28}C{q - 21} {y + 61} {p + 21} {y + 61} {p} {y + 28}m7 2 -7 -2 -1 7")
+            path(
+                f"M{p} {y + 10}C{p + 21} {y - 23} {q - 21} {y - 23} {q} {y + 10}m-7 -2 7 2 1 -7"
+            )
+            path(
+                f"M{q} {y + 28}C{q - 21} {y + 61} {p + 21} {y + 61} {p} {y + 28}m7 2 -7 -2 -1 7"
+            )
     center(192, 180, "2 metrics and the calendar · 5 queries matched", 14.4, green)
     center(192, 350, "0 metrics · no registered calendar", 15.3, ochre)
     path("M17 366H367", rule)
-    txt(17, 391, "Earlier Desktop test · existing DAX", 14.5, muted, True)
-    center(192, 504, "20 of 20 checks passed in each model", 14.8, green)
+    txt(17, 391, "Separate Power BI model · existing DAX", 14.5, muted, True)
+    center(192, 504, "3 relationships and both formulae restored", 14.8, green)
     finish(page, "06-round-trips")
 
 

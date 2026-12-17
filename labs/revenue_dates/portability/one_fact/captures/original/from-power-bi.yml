@@ -1,0 +1,217 @@
+version: 0.3.0.dev0
+name: OrderDateRoles
+datasets:
+- name: Orders
+  source: Orders
+  primary_key:
+  - order_id
+  fields:
+  - name: order_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: order_id
+    datatype: Integer
+  - name: session_id
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: session_id
+    datatype: Integer
+  - name: session_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: session_date
+    datatype: Date
+    dimension:
+      is_time: true
+    nonportable_extensions:
+    - vendor_name: POWER_BI
+      data:
+        _v: 2
+        formatString: yyyy-mm-dd
+  - name: order_date
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: order_date
+    datatype: Date
+    dimension:
+      is_time: true
+    nonportable_extensions:
+    - vendor_name: POWER_BI
+      data:
+        _v: 2
+        formatString: yyyy-mm-dd
+  - name: sales_channel
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: sales_channel
+    datatype: String
+  - name: amount_eur
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: amount_eur
+    datatype: Decimal
+    nonportable_extensions:
+    - vendor_name: POWER_BI
+      data:
+        _v: 2
+        dataType: decimal
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      partitions:
+      - name: Orders
+        mode: import
+        source:
+          type: m
+          expression: |-
+            #table(type table [order_id=Int64.Type, session_id=Int64.Type, session_date=date, order_date=date, sales_channel=text, amount_eur=Currency.Type], {
+            {1, 1, #date(2026, 1, 5), #date(2026, 1, 5), "Direct", 100.00},
+            {2, 2, #date(2026, 1, 6), #date(2026, 2, 1), "Direct", 80.00},
+            {3, 4, #date(2026, 2, 1), #date(2026, 2, 2), "Direct", 120.00},
+            {4, 7, #date(2026, 1, 7), #date(2026, 1, 7), "Indirect", 90.00}
+            })
+- name: Date
+  source: Date
+  primary_key:
+  - date_day
+  fields:
+  - name: date_day
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: date_day
+    datatype: Date
+    dimension:
+      is_time: true
+    nonportable_extensions:
+    - vendor_name: POWER_BI
+      data:
+        _v: 2
+        formatString: yyyy-mm-dd
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      partitions:
+      - name: Date
+        mode: import
+        source:
+          type: m
+          expression: Table.FromColumns({List.Dates(#date(2026,1,1),59,#duration(1,0,0,0))}, type table [date_day=date])
+- name: Sales Channel
+  source: Sales Channel
+  primary_key:
+  - sales_channel
+  fields:
+  - name: sales_channel
+    expression:
+      nonportable_dialects:
+      - dialect: ANSI_SQL
+        expression: sales_channel
+    datatype: String
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      partitions:
+      - name: Sales Channel
+        mode: import
+        source:
+          type: m
+          expression: '#table(type table [sales_channel=text], {{"Direct"}, {"Indirect"}})'
+relationships:
+- name: Orders_session_date_to_Date_date_day
+  from: Orders
+  to: Date
+  from_columns:
+  - session_date
+  to_columns:
+  - date_day
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      crossFilteringBehavior: oneDirection
+      name: orders_session_date
+      fromCardinality: many
+      toCardinality: one
+      isActive: true
+      normalizedEndpoints:
+      - Orders
+      - session_date
+      - Date
+      - date_day
+- name: Orders_sales_channel_to_Sales Channel_sales_channel
+  from: Orders
+  to: Sales Channel
+  from_columns:
+  - sales_channel
+  to_columns:
+  - sales_channel
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      crossFilteringBehavior: oneDirection
+      name: orders_sales_channel
+      fromCardinality: many
+      toCardinality: one
+      isActive: true
+      normalizedEndpoints:
+      - Orders
+      - sales_channel
+      - Sales Channel
+      - sales_channel
+metrics:
+- name: paid_revenue_marketing
+  expression:
+    nonportable_dialects:
+    - dialect: DAX
+      expression: SUM('Orders'[amount_eur])
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      table: Orders
+- name: paid_revenue_sales
+  expression:
+    nonportable_dialects:
+    - dialect: DAX
+      expression: |-
+        CALCULATE(
+            SUM('Orders'[amount_eur]),
+            USERELATIONSHIP(
+                'Orders'[order_date],
+                'Date'[date_day]
+            )
+        )
+  nonportable_extensions:
+  - vendor_name: POWER_BI
+    data:
+      _v: 2
+      table: Orders
+nonportable_extensions:
+- vendor_name: POWER_BI
+  data:
+    _v: 2
+    culture: en-US
+    defaultPowerBIDataSourceVersion: powerBI_V3
+    document:
+      compatibilityLevel: 1600
+    excludedRelationships:
+    - name: orders_order_date
+      fromTable: Orders
+      fromColumn: order_date
+      toTable: Date
+      toColumn: date_day
+      fromCardinality: many
+      toCardinality: one
+      crossFilteringBehavior: oneDirection
+      isActive: false

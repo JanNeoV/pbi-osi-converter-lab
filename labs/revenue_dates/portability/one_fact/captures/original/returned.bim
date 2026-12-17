@@ -1,0 +1,154 @@
+{
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "relationships": [
+      {
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "fromColumn": "session_date",
+        "fromTable": "Orders",
+        "isActive": true,
+        "name": "orders_session_date",
+        "toCardinality": "one",
+        "toColumn": "date_day",
+        "toTable": "Date"
+      },
+      {
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "fromColumn": "sales_channel",
+        "fromTable": "Orders",
+        "isActive": true,
+        "name": "orders_sales_channel",
+        "toCardinality": "one",
+        "toColumn": "sales_channel",
+        "toTable": "Sales Channel"
+      },
+      {
+        "crossFilteringBehavior": "oneDirection",
+        "fromCardinality": "many",
+        "fromColumn": "order_date",
+        "fromTable": "Orders",
+        "isActive": false,
+        "name": "orders_order_date",
+        "toCardinality": "one",
+        "toColumn": "date_day",
+        "toTable": "Date"
+      }
+    ],
+    "tables": [
+      {
+        "columns": [
+          {
+            "dataType": "int64",
+            "isKey": true,
+            "name": "order_id",
+            "sourceColumn": "order_id"
+          },
+          {
+            "dataType": "int64",
+            "name": "session_id",
+            "sourceColumn": "session_id"
+          },
+          {
+            "dataType": "dateTime",
+            "formatString": "yyyy-mm-dd",
+            "name": "session_date",
+            "sourceColumn": "session_date"
+          },
+          {
+            "dataType": "dateTime",
+            "formatString": "yyyy-mm-dd",
+            "name": "order_date",
+            "sourceColumn": "order_date"
+          },
+          {
+            "dataType": "string",
+            "name": "sales_channel",
+            "sourceColumn": "sales_channel"
+          },
+          {
+            "dataType": "decimal",
+            "name": "amount_eur",
+            "sourceColumn": "amount_eur"
+          }
+        ],
+        "measures": [
+          {
+            "expression": "SUM('Orders'[amount_eur])",
+            "name": "paid_revenue_marketing"
+          },
+          {
+            "expression": [
+              "CALCULATE(",
+              "    SUM('Orders'[amount_eur]),",
+              "    USERELATIONSHIP(",
+              "        'Orders'[order_date],",
+              "        'Date'[date_day]",
+              "    )",
+              ")"
+            ],
+            "name": "paid_revenue_sales"
+          }
+        ],
+        "name": "Orders",
+        "partitions": [
+          {
+            "mode": "import",
+            "name": "Orders",
+            "source": {
+              "expression": "#table(type table [order_id=Int64.Type, session_id=Int64.Type, session_date=date, order_date=date, sales_channel=text, amount_eur=Currency.Type], {\n{1, 1, #date(2026, 1, 5), #date(2026, 1, 5), \"Direct\", 100.00},\n{2, 2, #date(2026, 1, 6), #date(2026, 2, 1), \"Direct\", 80.00},\n{3, 4, #date(2026, 2, 1), #date(2026, 2, 2), \"Direct\", 120.00},\n{4, 7, #date(2026, 1, 7), #date(2026, 1, 7), \"Indirect\", 90.00}\n})",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "columns": [
+          {
+            "dataType": "dateTime",
+            "formatString": "yyyy-mm-dd",
+            "isKey": true,
+            "name": "date_day",
+            "sourceColumn": "date_day"
+          }
+        ],
+        "name": "Date",
+        "partitions": [
+          {
+            "mode": "import",
+            "name": "Date",
+            "source": {
+              "expression": "Table.FromColumns({List.Dates(#date(2026,1,1),59,#duration(1,0,0,0))}, type table [date_day=date])",
+              "type": "m"
+            }
+          }
+        ]
+      },
+      {
+        "columns": [
+          {
+            "dataType": "string",
+            "isKey": true,
+            "name": "sales_channel",
+            "sourceColumn": "sales_channel"
+          }
+        ],
+        "name": "Sales Channel",
+        "partitions": [
+          {
+            "mode": "import",
+            "name": "Sales Channel",
+            "source": {
+              "expression": "#table(type table [sales_channel=text], {{\"Direct\"}, {\"Indirect\"}})",
+              "type": "m"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "name": "OrderDateRoles"
+}
