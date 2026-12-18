@@ -1,5 +1,6 @@
 """Draw the evidence diagrams from the saved controls with Inter and Chromium."""
 
+import base64
 import csv
 import json
 import os
@@ -109,7 +110,7 @@ def begin(h, name):
     path("M17 45H367", rule)
 
 
-def finish(page, name):
+def finish(page, name, *, inter=None):
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="384" height="{height}" viewBox="0 0 384 {height}">'
         + "".join(parts)
@@ -120,6 +121,16 @@ def finish(page, name):
         '<!doctype html><meta charset="utf-8"><style>body{margin:0}svg{display:block}</style>'
         + svg
     )
+    if inter:
+        # Keep the optional variable font local to the PNG render and bounds checks.
+        page.evaluate(
+            """async data => {
+                const font = new FontFace('Inter', 'url(data:font/ttf;base64,' + data + ')',
+                                          {weight: '100 900'});
+                document.fonts.add(await font.load());
+            }""",
+            base64.b64encode(Path(inter).read_bytes()).decode(),
+        )
     page.evaluate("document.fonts.ready")
     labels = page.locator("text").evaluate_all(
         """els=>els.map(e=>{let b=e.getBoundingClientRect();return [e.textContent,b.x,b.y,b.x+b.width,b.y+b.height,b.width-Number(e.dataset.max)]})"""

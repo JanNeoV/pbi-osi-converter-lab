@@ -1,5 +1,6 @@
-"""Generate the six shop diagrams from the lab captures and the single-fact model."""
+"""Generate the shop diagrams from the lab captures and the single-fact model."""
 
+import argparse
 import csv
 import json
 import os
@@ -311,10 +312,142 @@ def loop(page):
     finish(page, "06-round-trips")
 
 
+def article_rows(name):
+    file = LAB / "portability/article/results" / f"{name}.csv"
+    with file.open(newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def total(case):
+    return next(
+        r
+        for r in article_rows("rates")
+        if r["scenario"] == case and not r["visit_month"]
+    )
+
+
+def flags(case):
+    return [v for v in article_rows("visits") if v["scenario"] == case]
+
+
+def visit(x, y, size, row, hide=False, focus=False):
+    paid = row["did_convert"] == "1"
+    if hide and not paid:
+        edge = size - 2
+        path(f"M{x + 1} {y + 1}h{edge}v{edge}h-{edge}z", ochre, "3 4")
+        return
+    if focus:
+        rect(x - 3, y - 3, size + 6, size + 6, gold, 7)
+    chip(
+        x,
+        y,
+        size,
+        size,
+        row["session_id"],
+        green if paid else grey,
+        white if paid else muted,
+        14.5,
+    )
+
+
+def missing_visits(page):
+    baseline = total("baseline")
+    visits = flags("baseline")
+    converted = baseline["converted"]
+    missing = len(visits) - int(converted)
+    begin(346, "Which visits count?")
+    rect(17, 61, 14, 14, green, 3)
+    txt(39, 73, "Paid order", 14.5, ink)
+    rect(148, 61, 14, 14, grey, 3)
+    txt(170, 73, "No paid order", 14.5, ink)
+    for hide, y, heading, count, label, rate in (
+        (
+            True,
+            107,
+            "Paid orders view",
+            baseline["visible"],
+            "visible",
+            baseline["wrong_visible_rate"],
+        ),
+        (
+            False,
+            235,
+            "All eligible visits",
+            baseline["visits"],
+            "eligible",
+            baseline["rate_join"],
+        ),
+    ):
+        txt(17, y, heading, 16, ink, True)
+        if hide:
+            right(367, y, f"{missing} missing", 14.5, ochre)
+        for i, row in enumerate(visits):
+            visit(17 + i * 35.5, y + 12, 30, row, hide=hide)
+        formula = f"{converted} of {count} {label} visits = {float(rate):.0%}"
+        chip(
+            17,
+            y + 53,
+            350,
+            42,
+            formula,
+            sand if hide else mint,
+            ochre if hide else green,
+            18.5,
+        )
+    finish(page, "07-missing-visits", inter=os.environ.get("INTER_FONT"))
+
+
+def fifth_order(page):
+    a, b = article_rows("added_orders")
+    assert [a["scenario"], b["scenario"]] == ["A", "B"]
+    assert {k for k in a if a[k] != b[k]} == {"scenario", "session_id"}
+    first, second = total("A"), total("B")
+    assert all(first[k] == second[k] for k in ("visits", "paid_orders", "eur"))
+    begin(396, "Which visit gets the fifth order?")
+    summary = f"{first['visits']} visits   ·   {first['paid_orders']} paid orders   ·   {money(first['eur'])}"
+    chip(17, 59, 350, 41, summary, ink, white, 16.3)
+    order = f"Order {a['order_id']}   ·   {money(a['amount_eur'])}   ·   {month_label(a['order_date'])}"
+    chip(74, 113, 236, 33, order, sand, ochre, 15.6)
+    path("M192 147V156M101 156H283", muted)
+    for x, extra, result in ((17, a, first), (199, b, second)):
+        case, key = extra["scenario"], extra["session_id"]
+        visits = flags(case)
+        selected = next(v for v in visits if v["session_id"] == key)
+        purchase = {"1": "First purchase", "2": "Second purchase"}[
+            selected["paid_orders"]
+        ]
+        mid = x + 84
+        down(mid, 156, 12)
+        rect(x, 173, 168, 206)
+        center(mid, 197, f"{case}  ·  Visit {key}", 17.5, ink)
+        center(mid, 218, purchase, 14.8, ochre)
+        for i, row in enumerate(visits):
+            visit(
+                x + 10 + i % 5 * 31,
+                232 + i // 5 * 32,
+                24,
+                row,
+                focus=row["session_id"] == key,
+            )
+        center(mid, 316, f"{result['converted']} visits converted", 14.5, ink)
+        center(mid, 361, f"{float(result['rate_join']):.0%}", 40, green)
+    finish(page, "08-fifth-order", inter=os.environ.get("INTER_FONT"))
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--article", action="store_true", help="Render only diagrams 07 and 08"
+    )
+    args = parser.parse_args()
+    diagrams = (
+        (missing_visits, fifth_order)
+        if args.article
+        else (overview, rows, conversion, model, shift, loop)
+    )
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_BIN"))
         page = browser.new_page(device_scale_factor=5)
-        for diagram in (overview, rows, conversion, model, shift, loop):
+        for diagram in diagrams:
             diagram(page)
         browser.close()

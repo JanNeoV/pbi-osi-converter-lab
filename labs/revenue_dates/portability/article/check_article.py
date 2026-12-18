@@ -7,7 +7,9 @@
 import argparse
 import hashlib
 import json
+import struct
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import duckdb
@@ -137,6 +139,54 @@ def check_sql(folder, report):
         )
 
 
+def labels(name):
+    group = PORT / "figures/shop"
+    svg = ET.parse(group / (name + ".svg")).getroot()
+    png = (group / (name + ".png")).read_bytes()
+    size = tuple(int(svg.get(key)) * 5 for key in ("width", "height"))
+    check(png[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", png[16:24]) == size, name)
+    return [" ".join(t.text.split()) for t in svg.findall("{*}text")]
+
+
+def check_figures(tables):
+    totals = {r["scenario"]: r for r in tables["rates"] if r["visit_month"] is None}
+    baseline = totals["baseline"]
+    top = labels("07-missing-visits")
+    n = baseline["converted"]
+    check(
+        f"{baseline['visits'] - n} missing" in top
+        and f"{n} of {baseline['visible']} visible visits = {baseline['wrong_visible_rate']:.0%}"
+        in top
+        and f"{n} of {baseline['visits']} eligible visits = {baseline['rate_join']:.0%}" in top,
+        "Visible and eligible visits",
+    )
+    ids = [r for r in tables["visits"] if r["scenario"] == "baseline"]
+    check(
+        [s for s in top if s.isdigit()]
+        == [str(r["session_id"]) for r in ids if r["did_convert"]]
+        + [str(r["session_id"]) for r in ids],
+        "Visible and eligible visit IDs",
+    )
+    lower = labels("08-fifth-order")
+    for order in tables["added_orders"]:
+        case = order["scenario"]
+        r = totals[case]
+        check(
+            lower.count(f"{r['visits']} visits · {r['paid_orders']} paid orders · €{r['eur']}") == 1
+            and lower.count(f"Order {order['order_id']} · €{order['amount_eur']} · 21 Jan") == 1,
+            "Shared totals and order",
+        )
+        start = lower.index(f"{case} · Visit {order['session_id']}")
+        column = lower[start : start + r["visits"] + 4]
+        check(
+            column[1] == {"A": "Second purchase", "B": "First purchase"}[case]
+            and column[2:-2]
+            == [str(v["session_id"]) for v in tables["visits"] if v["scenario"] == case]
+            and column[-2:] == [f"{r['converted']} visits converted", f"{r['rate_join']:.0%}"],
+            case,
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ossie", type=Path, default=HERE / "ossie")
@@ -145,6 +195,7 @@ def main():
     tables = visits.calculate()
     for name, data in visits.files(tables):
         check((args.results / name).read_bytes() == data, name)
+    check_figures(tables)
     old = check_archive()
     report = read(args.ossie / "results.json")
     check(
@@ -173,7 +224,7 @@ def main():
     check(report["manual"] == old["split"], "Separate dbt project")
     check_sql(args.ossie, report)
     print(
-        "PASS | Visits, archived comparison, SQL location, DAX, BIM, manifests, warnings and SQL replay"
+        "PASS | Visits, figures, archived comparison, SQL location, DAX, BIM, manifests, warnings and SQL replay"
     )
 
 

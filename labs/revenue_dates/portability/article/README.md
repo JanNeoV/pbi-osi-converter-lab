@@ -65,6 +65,20 @@ This control uses no converter output. The [hand-written dbt project](../split-m
 
 With no explicit choice, both KPI names remain available in the unfiltered selector. Choosing both also leaves two possible values. Only one distinct value in the effective filter context selects a specific KPI. The two flags model just these four cases, without other report filters or a visual.
 
+## Figures for the article
+
+**07 · Missing visits** — [PNG](../figures/shop/07-missing-visits.png) · [SVG](../figures/shop/07-missing-visits.svg)
+
+*Caption* — Six visits disappear from the paid orders view, turning 40% into an apparent 100%.
+
+*Alt text* — Visits 1, 2, 4 and 7 have paid orders. Six dashed gaps in the top row line up with visits 3, 5, 6, 8, 9 and 10 below. Four of four visible visits convert, or four of ten eligible visits.
+
+**08 · Fifth order** — [PNG](../figures/shop/08-fifth-order.png) · [SVG](../figures/shop/08-fifth-order.svg)
+
+*Caption* — The same €30 order leaves conversion at 40% in A and lifts it to 50% in B.
+
+*Alt text* — Both scenarios show ten visits, five paid orders and €420. The 21 January order is visit 1’s second purchase in A and visit 3’s first in B. Four visits convert in A and five in B.
+
 ## Reproduce
 
 Run from the repository root with Git and uv. All data are synthetic. Both experiment runners write to fresh directories.
@@ -80,7 +94,7 @@ uv run --offline --python '>=3.12,<3.14' python "$P/check.py"
 uv run --offline --script "$P/article/check_article.py"
 ```
 
-This recomputes the CSVs, verifies the archives and new files, then replays the saved SQL in DuckDB.
+This recomputes the CSVs, checks the SVG labels and PNG sizes, verifies the archives and new files, then replays the saved SQL in DuckDB.
 
 ### Rebuild the visit experiment independently
 
@@ -107,4 +121,18 @@ uv run --python 3.12.16 --with-requirements "$P/rebuild.py" "$D/selector.py" \
   --converters "$A" --output "$OUT/ossie"
 uv run --script "$D/check_article.py" --ossie "$OUT/ossie"
 diff -qr "$D/ossie" "$OUT/ossie"
+```
+
+### Redraw only the two article figures
+
+The [shop generator](../figures/shop.py) reads the checked CSVs in this directory. The following commands redraw only 07 and 08. Inter is loaded from a temporary file for Chromium. The SVGs reference the font by name. The PNGs are 1,920 pixels wide. Both formats were checked at 700 and 375 pixels.
+
+```sh
+P=labs/revenue_dates/portability
+OUT=$(mktemp -d)
+curl -fsSL 'https://raw.githubusercontent.com/google/fonts/f8656d9819bfc7754f09a597410c58825a5efcfc/ofl/inter/Inter%5Bopsz,wght%5D.ttf' -o "$OUT/Inter.ttf"
+uv run --python 3.12.16 --with playwright==1.65.2 playwright install --only-shell chromium
+INTER_FONT="$OUT/Inter.ttf" uv run --python 3.12.16 --with playwright==1.65.2 \
+  python -B "$P/figures/shop.py" --article
+uv run --script "$P/article/check_article.py"
 ```

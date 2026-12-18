@@ -93,6 +93,6 @@ The [one-fact experiment](one_fact) repeats the date change on a single paid-ord
 
 ### Shop diagrams
 
-Run `python3 labs/revenue_dates/portability/figures/shop.py` from the full repository with the same graphics dependencies. It renders [six PNG and SVG pairs](figures/shop). The calendar diagram shows the hand-authored [model](one_fact/captures/original/reference.bim). The solid date relationship is active. The Sales measure uses the dashed relationship to order date. Both measures respect the same channel selection.
+Run `python3 labs/revenue_dates/portability/figures/shop.py` from the full repository with the same graphics dependencies. By default it renders [diagrams 01 to 06](figures/shop) in PNG and SVG. Use [the separate commands for 07 and 08](article/README.md#redraw-only-the-two-article-figures) to illustrate the visit counts and the fifth paid order. The calendar diagram shows the hand-authored [model](one_fact/captures/original/reference.bim). The solid date relationship is active. The Sales measure uses the dashed relationship to order date. Both measures respect the same channel selection.
 
 Follow the upper arrow first in each loop. The first two loops begin with the same prefiltered order view. The last starts from the separate reference with existing DAX. All Power BI results in these diagrams are file comparisons.
