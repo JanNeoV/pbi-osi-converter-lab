@@ -2,6 +2,8 @@
 
 These controls extend the [two-metric experiment](../README.md). The [inputs](../data), [eligible paid orders](../paid_orders.sql) and [time spine](../project/models/time_spine.sql) are shared. There are four qualifying orders in ten eligible visits. All calls to the Microsoft converter are file conversions. No new Power BI Desktop model was run. No remote service or hosted connector was queried.
 
+[Five paid orders, ten visits](article/README.md) compares two assignments of the same extra order. The [selector run at `59423f4`](article/README.md#what-the-converters-returned) uses the original six orders and stores the translated threshold in `expression.sql`. See the [reproduction commands](article/README.md#reproduce). Sections 1–5 below describe the archived runs at `4a09b32` and `d8d703a`.
+
 ## Check the evidence offline
 
 From the repository root with Python 3.10 or later, run both commands.

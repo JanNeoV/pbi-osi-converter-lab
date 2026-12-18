@@ -21,6 +21,12 @@ Ten eligible shopping sessions. Four lead to a paid order. What happens when one
 
 A session converts once it has a paid order. Counting orders gives the right answer by coincidence on the baseline. The fifth order exposes the mistake. A different shortcut, averaging Direct (3/6) and Indirect (1/4) equally, gives 37.5%. Pooling the sessions gives 4/10. Both shortcuts illustrate calculation errors. The 50% overall result comes from a control the lab deliberately introduced. [Channel diagram](docs/figures/channel-rates.svg) · [Second-order diagram](docs/figures/second-order.svg)
 
+In the [21 January experiment](labs/revenue_dates/portability/article/README.md), the €30 order belongs to one of two Direct visits. Counting visits by visit date and purchases by order date drops the visit ID. [All 11 daily channel groups](labs/revenue_dates/portability/article/results/daily.csv) have identical totals whether the order is visit 1’s second purchase (40% conversion) or visit 3’s first (50%). [Compare the visit flags](labs/revenue_dates/portability/article/results/visits.csv) or reproduce both cases from the repository root with uv.
+
+```sh
+uv run --script labs/revenue_dates/portability/article/visits.py
+```
+
 ## 2. Run the example
 
 From the repository root with [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run

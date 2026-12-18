@@ -1,0 +1,258 @@
+{
+  "core": "aaa49bc0b9aeef121d537ec2d83dcc623db1a49b",
+  "imports": {
+    "ossie": "ossie/python/src/ossie/__init__.py",
+    "ossie_dbt": "dbt/src/ossie_dbt/__init__.py",
+    "ossie_microsoft": "microsoft/src/ossie_microsoft/__init__.py"
+  },
+  "inputs_sha256": {
+    "data/orders.csv": "2c501f5faac1c3b489aa469295cfdcea8a3ec09df6ba3496fe3640d6aaf08ba1",
+    "data/sessions.csv": "648bd14ce8390ed7d1d2a83f39137e0846c0037cd92542ca6be41b8c8db80215",
+    "paid_orders.sql": "1773fe045cf2eb2f7b8024747c8391f5c7409d0ac50a13a00483ec63738160bd",
+    "portability/selection.sql": "a3cd725404a8fa0d0037f0db2c7ef715d821dfd8419d795a019396e1868d97d0",
+    "portability/session_outcomes.sql": "062db8cf18c7d0076cf892f3b8d0d06b749478d7c39ec83377cf524b7aec5c03",
+    "portability/split-metrics.yml": "217a45808093457db85050a264bf3d4ceb1cef77c9de86a8891412b7eb9bb820",
+    "portability/switch.json": "c10bf0ab8834ea6a4005e395dd6c918aaacddf0e0ccdef65f359f926b6ad20ec",
+    "project/models/sessions.sql": "f1880a6bfcd240a869f6dbda855a4189c9945ef723952de808d5c9f09758be27",
+    "project/models/time_spine.sql": "f7de94bb1028bb9a4eafed7cd5f402900e061cc84968d0736468a90b37659900",
+    "selector/source.bim": "696a4a0871056cc6825eb1a610d5e9185430dc3d5eda283b0d1a43257323ce5d"
+  },
+  "manual": {
+    "explicit_selection_duckdb": [
+      {
+        "rate_chosen": false,
+        "revenue_chosen": false,
+        "selected_value": 0.4,
+        "unit": "ratio"
+      },
+      {
+        "rate_chosen": false,
+        "revenue_chosen": true,
+        "selected_value": 390.0,
+        "unit": "EUR"
+      },
+      {
+        "rate_chosen": true,
+        "revenue_chosen": false,
+        "selected_value": 0.4,
+        "unit": "ratio"
+      },
+      {
+        "rate_chosen": true,
+        "revenue_chosen": true,
+        "selected_value": 0.4,
+        "unit": "ratio"
+      }
+    ],
+    "metricflow": {
+      "channels": [
+        {
+          "conversion_rate": 0.6666666666666666,
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_marketing": "180.00",
+          "session__sales_channel": "Direct"
+        },
+        {
+          "conversion_rate": 0.5,
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_marketing": "90.00",
+          "session__sales_channel": "Indirect"
+        },
+        {
+          "conversion_rate": 0.3333333333333333,
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_marketing": "120.00",
+          "session__sales_channel": "Direct"
+        },
+        {
+          "conversion_rate": 0.0,
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_marketing": null,
+          "session__sales_channel": "Indirect"
+        }
+      ],
+      "conversion_rate_months": [
+        {
+          "conversion_rate": 0.6,
+          "metric_time__month": "2026-01-01 00:00:00"
+        },
+        {
+          "conversion_rate": 0.2,
+          "metric_time__month": "2026-02-01 00:00:00"
+        }
+      ],
+      "months": [
+        {
+          "conversion_rate": 0.6,
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_marketing": "270.00"
+        },
+        {
+          "conversion_rate": 0.2,
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_marketing": "120.00"
+        }
+      ],
+      "paid_revenue_marketing_months": [
+        {
+          "metric_time__month": "2026-01-01 00:00:00",
+          "paid_revenue_marketing": "270.00"
+        },
+        {
+          "metric_time__month": "2026-02-01 00:00:00",
+          "paid_revenue_marketing": "120.00"
+        }
+      ],
+      "total": [
+        {
+          "conversion_rate": 0.4,
+          "paid_revenue_marketing": "390.00"
+        }
+      ]
+    }
+  },
+  "power_bi_runtime": "NOT_EXECUTED",
+  "python": "3.12.16",
+  "revision": "59423f4b4996a7eda316721d0d3ccd2e032fb81d",
+  "sha256": {
+    "separate_metrics/channels.sql": "ddc3cd72e087f341563edfbf4702a545577c7c74cde9457b50d3134bd05c11ad",
+    "separate_metrics/conversion_rate_months.sql": "982527b4830c69c62f34d7fcb82ea4dc4f29244176e5fd34d169a04d1bad65cd",
+    "separate_metrics/months.sql": "6bc183512fd356a324abd6834c8400bd9818508c24e2d09b17fdd78858f49ab1",
+    "separate_metrics/paid_revenue_marketing_months.sql": "22d7ddddb7d15a50f73aac6e583711e5e080a500370a5edb176301372efd1109",
+    "separate_metrics/total.sql": "54a207895076b2af2dd04e0a01f59a2ec04cb488c9be0ade7381166eb635893d",
+    "translation_off/from-power-bi.yml": "a962cf8596814ad4e7cdcd140d5edd07e75b517814924d489878327a3105baed",
+    "translation_off/metricflow.json": "c777de12501d21962fd2ca89e92b3032b5e8eb20d219d1ffa734523f5507f7f9",
+    "translation_off/model.bim": "0c158e71f4092e4cee90fef28453efadda088b1facc07a1a7737929f1ced7c83",
+    "translation_on/from-power-bi.yml": "939110957f9709aae35c427016ce4df86bd778badca66eb6a0afb2c13fde22d5",
+    "translation_on/metricflow.json": "c777de12501d21962fd2ca89e92b3032b5e8eb20d219d1ffa734523f5507f7f9",
+    "translation_on/model.bim": "0c158e71f4092e4cee90fef28453efadda088b1facc07a1a7737929f1ced7c83",
+    "translation_on/threshold.sql": "5c88366426f0144a8e0c356d2e55ab562fd1f2e90733aa72c6cca5c71442920b"
+  },
+  "translation_off": {
+    "export_warnings": [],
+    "import_warnings": [
+      "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document"
+    ],
+    "metricflow": {
+      "issues": [
+        {
+          "element": "Eligible Sessions",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Converted Sessions",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Conversion Rate",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Paid Revenue",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Selected KPI",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "threshold",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "value_match",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "selection",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        }
+      ],
+      "metrics": [],
+      "time_spines": 0
+    },
+    "translate_dax": false
+  },
+  "translation_on": {
+    "duckdb_threshold": [
+      {
+        "eur": "190.00",
+        "hit": 0,
+        "paid_orders": 2,
+        "period": "January"
+      },
+      {
+        "eur": "200.00",
+        "hit": 1,
+        "paid_orders": 2,
+        "period": "February"
+      },
+      {
+        "eur": null,
+        "hit": 0,
+        "paid_orders": 0,
+        "period": "Empty"
+      }
+    ],
+    "export_warnings": [],
+    "import_warnings": [
+      "[model] shared Power Query expressions and parameters ('expressions') has no Apache Ossie counterpart; preserved in the Power BI stash for round trip, but not represented in the Apache Ossie document",
+      "[table 'Sessions' measure 'Eligible Sessions'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (arithmetic or comparison on a boolean value is a later tier)",
+      "[table 'Sessions' measure 'Converted Sessions'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (arithmetic or comparison on a boolean value is a later tier)",
+      "[table 'Sessions' measure 'Conversion Rate'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (referenced measure [Converted Sessions] is not translated: arithmetic or comparison on a boolean value is a later tier)",
+      "[table 'Sessions' measure 'Paid Revenue'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (arithmetic or comparison on a boolean value is a later tier)",
+      "[table 'Sessions' measure 'Selected KPI'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (SWITCH matching a value is a later tier (its BLANK matching is not documented); SWITCH(TRUE, ...) is translated)",
+      "[table 'Sessions' measure 'value_match'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (SWITCH matching a value is a later tier (its BLANK matching is not documented); SWITCH(TRUE, ...) is translated)",
+      "[table 'Sessions' measure 'selection'] DAX measure kept as-is; not translated to OSSIE_SQL_2026 (SELECTEDVALUE returns the one value of a column in the filter context, or an alternate result, so it depends on the filter context, which a metric expression does not have)"
+    ],
+    "metricflow": {
+      "issues": [
+        {
+          "element": "Eligible Sessions",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Converted Sessions",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Conversion Rate",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Paid Revenue",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "Selected KPI",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "threshold",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "value_match",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        },
+        {
+          "element": "selection",
+          "type": "UNSUPPORTED_METRIC_EXPRESSION"
+        }
+      ],
+      "metrics": [],
+      "time_spines": 0
+    },
+    "translate_dax": true
+  },
+  "versions": {
+    "PyYAML": "6.0.3",
+    "dbt-core": "1.12.6",
+    "dbt-duckdb": "1.11.0",
+    "dbt-metricflow": "0.15.0",
+    "duckdb": "1.5.6",
+    "metricflow": "0.213.0",
+    "pydantic": "2.14.4",
+    "sqlglot": "30.23.0"
+  }
+}
